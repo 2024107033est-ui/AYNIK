@@ -1,0 +1,18 @@
+{
+  "name": "aynik",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:generate": "pnpm --filter @aynik/api db:generate",
+    "db:migrate": "pnpm --filter @aynik/api db:migrate",
+    "env:setup": "node scripts/setup-env.cjs"
+  }
+}

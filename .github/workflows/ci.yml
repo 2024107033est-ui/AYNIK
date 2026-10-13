@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm env:setup
+      - run: pnpm db:generate
+      - run: docker compose up -d --wait
+      - run: pnpm db:migrate
+      - run: pnpm --filter @aynik/api db:check
+      - run: pnpm --filter @aynik/api db:validate
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - if: always()
+        run: docker compose down
