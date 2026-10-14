@@ -16,7 +16,8 @@ import { ThrottlerGuard } from "@nestjs/throttler";
 import { SessionGuard, type SessionRequest } from "../auth/session.guard";
 import { SurveyService } from "./survey.service";
 import {
-  pageSchema,
+  publicListSchema,
+  privateListSchema,
   surveySchema,
   updateSurveySchema,
   transitionSchema,
@@ -31,8 +32,10 @@ export class SurveyController {
   constructor(@Inject(SurveyService) private readonly surveys: SurveyService) {}
   @Get("public")
   @Header("Cache-Control", "no-store")
-  published(@Query(new SurveyPipe(pageSchema)) query: { page: number }) {
-    return this.surveys.published(query.page);
+  published(
+    @Query(new SurveyPipe(publicListSchema)) query: { page: number; q: string },
+  ) {
+    return this.surveys.published(query.page, query.q);
   }
   @Get("public/:id")
   @Header("Cache-Control", "no-store")
@@ -44,9 +47,19 @@ export class SurveyController {
   @Header("Cache-Control", "no-store")
   mine(
     @Req() request: SessionRequest,
-    @Query(new SurveyPipe(pageSchema)) query: { page: number },
+    @Query(new SurveyPipe(privateListSchema))
+    query: {
+      page: number;
+      q: string;
+      status?: "DRAFT" | "PUBLISHED" | "CLOSED";
+    },
   ) {
-    return this.surveys.mine(request.user.id, query.page);
+    return this.surveys.mine(
+      request.user.id,
+      query.page,
+      query.q,
+      query.status,
+    );
   }
   @Post()
   @UseGuards(SessionGuard)

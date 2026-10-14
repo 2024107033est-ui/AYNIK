@@ -72,3 +72,34 @@ async function forward(
 }
 export const POST = forward;
 export const PUT = forward;
+
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ path?: string[] }> },
+) {
+  const parts = (await context.params).path ?? [];
+  if (parts.length !== 2 || !uuid.test(parts[0]) || parts[1] !== "export")
+    return failure("Ruta no encontrada.", 404);
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return failure("Ingresa para continuar.", 401);
+  try {
+    const upstream = await apiFetch(`/surveys/${parts[0]}/results.csv`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!upstream.ok)
+      return failure(
+        "No se pudo descargar el resumen.",
+        upstream.status >= 500 ? 503 : upstream.status,
+      );
+    return new Response(await upstream.arrayBuffer(), {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="aynik-${parts[0]}.csv"`,
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  } catch {
+    return failure("No pudimos conectar. Intenta nuevamente.", 503);
+  }
+}

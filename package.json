@@ -15,7 +15,10 @@
     "db:migrate": "pnpm --filter @aynik/api db:migrate",
     "env:setup": "node scripts/setup-env.cjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "doctor": "node scripts/doctor.cjs",
+    "db:backup": "node scripts/backup.cjs",
+    "db:backup:verify": "node scripts/backup.cjs --verify"
   },
   "devDependencies": {
     "prettier": "^3.9.10"

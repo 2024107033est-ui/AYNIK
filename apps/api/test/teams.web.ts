@@ -201,6 +201,37 @@ test("frontend HTTP: team creation, invitation, sharing and role-aware pages", a
       },
     );
     await t.test(
+      "search UI and CSV download preserve authorized data and UTF-8",
+      async () => {
+        const listing = await (
+          await page("/panel?q=compartida&status=DRAFT", member.cookie)
+        ).text();
+        assert.match(listing, /Encuesta compartida web/);
+        assert.match(listing, /Limpiar filtros/);
+        assert.equal(
+          (await page(`/api/surveys/${surveyId}/export`)).status,
+          401,
+        );
+        assert.equal(
+          (await page(`/api/surveys/${surveyId}/export`, outside.cookie))
+            .status,
+          404,
+        );
+        const response = await page(
+          `/api/surveys/${surveyId}/export`,
+          member.cookie,
+        );
+        assert.equal(response.status, 200);
+        assert.match(
+          response.headers.get("content-disposition") ?? "",
+          /attachment/,
+        );
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        assert.deepEqual(Array.from(bytes.slice(0, 3)), [239, 187, 191]);
+        assert.match(new TextDecoder().decode(bytes), /Resumen sin textos/);
+      },
+    );
+    await t.test(
       "leaving removes all shared private access and invalidates the old invitation",
       async () => {
         assert.equal(

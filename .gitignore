@@ -8,3 +8,6 @@ coverage/
 *.log
 
 *.tsbuildinfo
+
+# Database dumps contain private data and never belong in Git.
+/backups/

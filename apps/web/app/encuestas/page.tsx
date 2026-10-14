@@ -1,3 +1,4 @@
+import { SurveyFilters, readSearch } from "../../components/survey-filters";
 import { Badge } from "@aynik/ui";
 import Link from "next/link";
 import { publicSurveys } from "../../lib/surveys";
@@ -6,9 +7,11 @@ import { SurveyCards } from "../../components/survey-list";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<{ page?: string | string[]; q?: string | string[] }>;
 }) {
-  const data = await publicSurveys(readPage((await searchParams).page));
+  const params = await searchParams;
+  const q = readSearch(params.q);
+  const data = await publicSurveys(readPage(params.page), q);
   return (
     <>
       <Badge>Encuestas de la comunidad</Badge>
@@ -17,15 +20,18 @@ export default async function Page({
         Descubre las preguntas que nos conectan. {data.total} encuestas
         publicadas.
       </p>
+      <SurveyFilters q={q} />
       {data.surveys.length ? (
-        <SurveyCards data={data} />
+        <SurveyCards data={data} q={q} />
       ) : (
         <section className="card empty-state">
           <span aria-hidden="true">✦</span>
           <h2>
-            {data.total
-              ? "No hay encuestas en esta página"
-              : "La próxima conversación puede ser tuya"}
+            {q
+              ? "No encontramos encuestas con esa búsqueda"
+              : data.total
+                ? "No hay encuestas en esta página"
+                : "La próxima conversación puede ser tuya"}
           </h2>
           <p>
             {data.total

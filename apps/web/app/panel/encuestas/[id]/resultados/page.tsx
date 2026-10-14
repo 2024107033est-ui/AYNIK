@@ -48,6 +48,15 @@ export default async function Page({
           Los nombres y correos de participantes no se muestran.
         </p>
       </section>
+      <div className="actions">
+        <a className="button secondary" href={`/api/surveys/${id}/export`}>
+          Descargar resumen CSV
+        </a>
+        <span className="export-note">
+          Incluye recuentos y porcentajes. No incluye textos ni datos
+          personales.
+        </span>
+      </div>
       {!data.total && (
         <section className="card empty-state">
           <h2>La conversación está por comenzar</h2>

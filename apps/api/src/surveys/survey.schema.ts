@@ -79,6 +79,17 @@ export const transitionSchema = z.strictObject({
 export const pageSchema = z.strictObject({
   page: z.coerce.number().int().min(1).max(10000).default(1),
 });
+export const publicListSchema = pageSchema.extend({
+  q: z
+    .string()
+    .trim()
+    .max(100)
+    .refine((v) => !v.includes("\u0000"))
+    .default(""),
+});
+export const privateListSchema = publicListSchema.extend({
+  status: z.enum(["DRAFT", "PUBLISHED", "CLOSED"]).optional(),
+});
 export type SurveyInput = z.infer<typeof surveySchema>;
 export type SurveyUpdate = z.infer<typeof updateSurveySchema>;
 

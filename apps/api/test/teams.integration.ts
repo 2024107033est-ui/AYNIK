@@ -195,6 +195,46 @@ test("PostgreSQL: teams, invitations, shared access and revocation", async (t) =
       },
     );
     await t.test(
+      "search and CSV exports obey shared access and strict query validation",
+      async () => {
+        const found = await call(
+          "get",
+          "/surveys/mine?q=equipo&status=DRAFT",
+          viewer,
+        ).expect(200);
+        assert.ok(
+          found.body.surveys.some((s: { id: string }) => s.id === surveyId),
+        );
+        assert.equal(
+          (await call("get", "/surveys/mine?q=equipo", outside)).body.total,
+          0,
+        );
+        assert.ok(
+          !(
+            await call("get", "/surveys/public?q=equipo", outside)
+          ).body.surveys.some((s: { id: string }) => s.id === surveyId),
+        );
+        await call("get", "/surveys/mine?status=ADMIN", viewer).expect(400);
+        await call("get", `/surveys/mine?q=${"x".repeat(101)}`, viewer).expect(
+          400,
+        );
+        const csv = await call(
+          "get",
+          `/surveys/${surveyId}/results.csv`,
+          viewer,
+        ).expect(200);
+        assert.match(csv.headers["content-type"], /text\/csv/);
+        assert.match(csv.text, /Resumen sin textos/);
+        assert.ok(!csv.text.includes("example.invalid"));
+        await call("get", `/surveys/${surveyId}/results.csv`, outside).expect(
+          404,
+        );
+        await request(server)
+          .get(`/api/surveys/${surveyId}/results.csv`)
+          .expect(401);
+      },
+    );
+    await t.test(
       "role changes and removal cannot be escalated and revoke access against concurrent edits",
       async () => {
         await call("put", `/teams/${teamId}/members/${viewer.id}`, viewer, {

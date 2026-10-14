@@ -18,11 +18,20 @@ export async function surveyRequest(path: string, privateRequest = false) {
   if (!response.ok) throw new Error("No pudimos cargar las encuestas.");
   return response.json();
 }
-export async function mySurveys(page = 1): Promise<SurveyList> {
-  return surveyRequest(`/surveys/mine?page=${page}`, true);
+export async function mySurveys(
+  page = 1,
+  q = "",
+  status = "",
+): Promise<SurveyList> {
+  return surveyRequest(
+    `/surveys/mine?${new URLSearchParams({ page: String(page), q, ...(status ? { status } : {}) })}`,
+    true,
+  );
 }
-export async function publicSurveys(page = 1): Promise<SurveyList> {
-  return surveyRequest(`/surveys/public?page=${page}`);
+export async function publicSurveys(page = 1, q = ""): Promise<SurveyList> {
+  return surveyRequest(
+    `/surveys/public?${new URLSearchParams({ page: String(page), q })}`,
+  );
 }
 export async function ownedSurvey(id: string): Promise<Survey> {
   return (await surveyRequest(`/surveys/${encodeURIComponent(id)}`, true))

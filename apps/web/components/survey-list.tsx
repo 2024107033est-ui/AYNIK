@@ -5,9 +5,13 @@ import { statusLabels } from "../lib/survey-types";
 export function SurveyCards({
   data,
   privateList = false,
+  q = "",
+  status = "",
 }: {
   data: SurveyList;
   privateList?: boolean;
+  q?: string;
+  status?: string;
 }) {
   return (
     <>
@@ -50,11 +54,11 @@ export function SurveyCards({
           </article>
         ))}
       </div>
-      <div className="pagination" aria-label="Paginación">
+      <nav className="pagination" aria-label="Paginación de encuestas">
         {data.page > 1 && (
           <Link
             className="button secondary"
-            href={`${privateList ? "/panel" : "/encuestas"}?page=${data.page - 1}`}
+            href={`${privateList ? "/panel" : "/encuestas"}?${new URLSearchParams({ page: String(data.page - 1), ...(q ? { q } : {}), ...(status ? { status } : {}) })}`}
           >
             Anterior
           </Link>
@@ -65,12 +69,12 @@ export function SurveyCards({
         {data.page < data.pages && (
           <Link
             className="button secondary"
-            href={`${privateList ? "/panel" : "/encuestas"}?page=${data.page + 1}`}
+            href={`${privateList ? "/panel" : "/encuestas"}?${new URLSearchParams({ page: String(data.page + 1), ...(q ? { q } : {}), ...(status ? { status } : {}) })}`}
           >
             Siguiente
           </Link>
         )}
-      </div>
+      </nav>
     </>
   );
 }

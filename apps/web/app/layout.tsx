@@ -11,13 +11,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
       <body>
+        <a className="skip-link" href="#contenido">
+          Saltar al contenido
+        </a>
         <header>
           <Link href="/" aria-label="AYNIK inicio">
             <Brand />
           </Link>
           <AccountNavigation />
         </header>
-        <main>{children}</main>
+        <main id="contenido" tabIndex={-1}>
+          {children}
+        </main>
         <footer>AYNIK · Las mejores decisiones se construyen juntos.</footer>
       </body>
     </html>

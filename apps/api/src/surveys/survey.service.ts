@@ -66,12 +66,29 @@ export class SurveyService {
       pages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     };
   }
-  mine(ownerId: string, page: number) {
-    return this.list(accessible(ownerId), page);
+  private search(q: string): Prisma.SurveyWhereInput {
+    return q
+      ? {
+          OR: [
+            { title: { contains: q, mode: "insensitive" } },
+            { description: { contains: q, mode: "insensitive" } },
+          ],
+        }
+      : {};
   }
-  published(page: number) {
-    return this.list({ status: "PUBLISHED" }, page);
+  mine(ownerId: string, page: number, q = "", status?: SurveyStatus) {
+    return this.list(
+      {
+        AND: [accessible(ownerId), this.search(q)],
+        ...(status ? { status } : {}),
+      },
+      page,
+    );
   }
+  published(page: number, q = "") {
+    return this.list({ AND: [{ status: "PUBLISHED" }, this.search(q)] }, page);
+  }
+
   async publicDetail(id: string) {
     const survey = await this.prisma.survey.findFirst({
       where: { id, status: { in: ["PUBLISHED", "CLOSED"] } },

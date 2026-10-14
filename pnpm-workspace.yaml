@@ -6,3 +6,7 @@ allowBuilds:
   "@prisma/engines": true
   prisma: true
   esbuild: true
+
+# CVE-2026-40345: Prisma uses deepmerge on configuration records.
+overrides:
+  "@prisma/config>deepmerge-ts": 8.0.2

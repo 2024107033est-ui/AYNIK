@@ -41,6 +41,13 @@ test("frontend HTTP and SMTP: verify email and recover access", async (t) => {
     return match[1] as string;
   }
   try {
+    const headers = await fetch(`${WEB}/recuperar-contrasena`);
+    assert.equal(headers.headers.get("x-frame-options"), "DENY");
+    assert.equal(headers.headers.get("x-content-type-options"), "nosniff");
+    assert.match(
+      headers.headers.get("content-security-policy") ?? "",
+      /frame-ancestors 'none'/,
+    );
     const user = await db.user.create({
       data: {
         name: "Seguridad web",

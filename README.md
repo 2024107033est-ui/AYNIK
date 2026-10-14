@@ -10,13 +10,17 @@ Encuestas colaborativas · Crea, comparte, participa y consulta resultados.
 - **Hito 4 implementado:** participación por cuenta, respuestas validadas y resultados privados para el creador.
 - **Hito 5 implementado:** equipos, invitaciones revocables, roles de lector/editor y encuestas compartidas.
 - **Hito 6 implementado:** verificación de correo, recuperación de contraseña y buzón SMTP local.
-- **Siguiente paso:** mejorar la presentación, accesibilidad y exportación de resultados.
+- **Hito 7 implementado:** búsqueda, filtros, resumen CSV y mejoras visuales y de accesibilidad.
+- **Hito 8 implementado:** diagnóstico local, respaldo verificado, cabeceras y revisión de dependencias.
+- **Pendiente externo:** proveedor SMTP real, dominio/TLS y despliegue público.
 
 Consulta [el alcance y las comprobaciones del Hito 2](docs/HITO-2.md).
 Consulta [el alcance y las comprobaciones del Hito 3](docs/HITO-3.md).
 Consulta [el alcance y las comprobaciones del Hito 4](docs/HITO-4.md).
 Consulta [el alcance y las comprobaciones del Hito 5](docs/HITO-5.md).
 Consulta [el alcance y las comprobaciones del Hito 6](docs/HITO-6.md).
+Consulta [el alcance y las comprobaciones del Hito 7](docs/HITO-7.md).
+Consulta [el alcance y las comprobaciones del Hito 8](docs/HITO-8.md).
 
 ## Arquitectura
 
@@ -69,3 +73,5 @@ El puerto local de PostgreSQL es 55432 (internamente el contenedor usa 5432), pa
 Para probar el recorrido del frontend, inicia ambos servicios con pnpm dev o con sus comandos start después de compilar, y ejecuta pnpm --filter @aynik/api test:web. Esa prueba usa cuentas temporales y las elimina al terminar.
 
 Seguridad de cuenta: /panel/cuenta, /recuperar-contrasena, /restablecer-contrasena y /verificar-correo. Los enlaces se entregan en el buzón local durante desarrollo.
+
+Operación local: `pnpm run doctor`, `pnpm db:backup` y `pnpm db:backup:verify backups/ARCHIVO.dump`. Las copias contienen datos privados y están excluidas de Git.

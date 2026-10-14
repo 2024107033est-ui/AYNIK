@@ -1,5 +1,6 @@
 import {
   Body,
+  Res,
   Controller,
   Get,
   Header,
@@ -16,6 +17,7 @@ import { SessionGuard, type SessionRequest } from "../auth/session.guard";
 import { pageSchema, SurveyPipe } from "../surveys/survey.schema";
 import { responseSchema, type ResponseInput } from "./response.schema";
 import { ResponseService } from "./response.service";
+import { summaryCsv } from "./results-csv";
 @Controller("surveys")
 @UseGuards(ThrottlerGuard, SessionGuard)
 export class ResponseController {
@@ -37,6 +39,28 @@ export class ResponseController {
     @Body(new SurveyPipe(responseSchema)) input: ResponseInput,
   ) {
     return this.responses.submit(id, request.user.id, input);
+  }
+  @Get(":id/results.csv")
+  @Header("Cache-Control", "no-store")
+  async export(
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Req() request: SessionRequest,
+    @Res()
+    response: {
+      setHeader(name: string, value: string): void;
+      send(body: string): unknown;
+    },
+  ) {
+    const csv = summaryCsv(
+      await this.responses.results(id, request.user.id, 1),
+    );
+    response.setHeader("Content-Type", "text/csv; charset=utf-8");
+    response.setHeader(
+      "Content-Disposition",
+      'attachment; filename="aynik-resultados.csv"',
+    );
+    response.setHeader("Cache-Control", "no-store");
+    response.send(csv);
   }
   @Get(":id/results")
   @Header("Cache-Control", "no-store")

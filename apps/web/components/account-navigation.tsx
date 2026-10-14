@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink } from "./navigation-link";
 import { currentAccount } from "../lib/auth";
 
 export async function AccountNavigation() {
@@ -10,14 +10,14 @@ export async function AccountNavigation() {
   }
   return (
     <nav aria-label="Navegación principal">
-      <Link href="/encuestas">Explorar</Link>
-      <Link href="/panel">Mi espacio</Link>
+      <NavigationLink href="/encuestas">Explorar</NavigationLink>
+      <NavigationLink href="/panel">Mi espacio</NavigationLink>
       {account ? (
-        <Link href="/panel" className="nav-account">
+        <NavigationLink href="/panel/cuenta" className="nav-account">
           {account.name}
-        </Link>
+        </NavigationLink>
       ) : (
-        <Link href="/ingresar">Ingresar</Link>
+        <NavigationLink href="/ingresar">Ingresar</NavigationLink>
       )}
     </nav>
   );

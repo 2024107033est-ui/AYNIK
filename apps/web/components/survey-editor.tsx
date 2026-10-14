@@ -77,7 +77,9 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
       router.replace(`/panel/encuestas/${data.survey.id}`);
       router.refresh();
     } catch {
-      setError("No pudimos conectar. Tus cambios todavía no se guardaron.");
+      setError(
+        "No pudimos confirmar el guardado. Tus cambios siguen aquí; revisa el estado antes de volver a intentar.",
+      );
     } finally {
       setPending(false);
     }

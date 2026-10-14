@@ -1,3 +1,8 @@
+import {
+  SurveyFilters,
+  readSearch,
+  readStatus,
+} from "../../components/survey-filters";
 import { Card, Badge } from "@aynik/ui";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -9,11 +14,18 @@ import { SurveyCards } from "../../components/survey-list";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<{
+    page?: string | string[];
+    q?: string | string[];
+    status?: string | string[];
+  }>;
 }) {
   const account = await currentAccount();
   if (!account) redirect("/ingresar");
-  const data = await mySurveys(readPage((await searchParams).page));
+  const params = await searchParams;
+  const q = readSearch(params.q),
+    status = readStatus(params.status);
+  const data = await mySurveys(readPage(params.page), q, status);
   return (
     <>
       <section className="panel-heading">
@@ -70,14 +82,17 @@ export default async function Page({
           <h2>Mis encuestas y colaboraciones</h2>
           <span>{data.total} en total</span>
         </div>
+        <SurveyFilters q={q} status={status} privateList />
         {data.surveys.length ? (
-          <SurveyCards data={data} privateList />
+          <SurveyCards data={data} q={q} status={status} privateList />
         ) : (
           <div className="card empty-state">
             <h3>
-              {data.total
-                ? "No hay encuestas en esta página"
-                : "Tu primera encuesta empieza aquí"}
+              {q || status
+                ? "No hay encuestas con estos filtros"
+                : data.total
+                  ? "No hay encuestas en esta página"
+                  : "Tu primera encuesta empieza aquí"}
             </h3>
             <p>Los borradores serán privados hasta que decidas publicarlos.</p>
             <Link
