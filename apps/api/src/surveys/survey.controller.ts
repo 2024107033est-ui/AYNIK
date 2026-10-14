@@ -24,24 +24,21 @@ import {
   type SurveyInput,
   type SurveyUpdate,
 } from "./survey.schema";
-
+import { shareSchema } from "../teams/team.schema";
 @Controller("surveys")
 @UseGuards(ThrottlerGuard)
 export class SurveyController {
   constructor(@Inject(SurveyService) private readonly surveys: SurveyService) {}
-
   @Get("public")
   @Header("Cache-Control", "no-store")
   published(@Query(new SurveyPipe(pageSchema)) query: { page: number }) {
     return this.surveys.published(query.page);
   }
-
   @Get("public/:id")
   @Header("Cache-Control", "no-store")
   publicDetail(@Param("id", new ParseUUIDPipe()) id: string) {
     return this.surveys.publicDetail(id);
   }
-
   @Get("mine")
   @UseGuards(SessionGuard)
   @Header("Cache-Control", "no-store")
@@ -51,7 +48,6 @@ export class SurveyController {
   ) {
     return this.surveys.mine(request.user.id, query.page);
   }
-
   @Post()
   @UseGuards(SessionGuard)
   create(
@@ -60,7 +56,6 @@ export class SurveyController {
   ) {
     return this.surveys.create(request.user.id, body);
   }
-
   @Get(":id")
   @UseGuards(SessionGuard)
   @Header("Cache-Control", "no-store")
@@ -70,7 +65,6 @@ export class SurveyController {
   ) {
     return { survey: await this.surveys.owned(id, request.user.id) };
   }
-
   @Put(":id")
   @UseGuards(SessionGuard)
   update(
@@ -80,7 +74,16 @@ export class SurveyController {
   ) {
     return this.surveys.update(id, request.user.id, body);
   }
-
+  @Post(":id/team")
+  @UseGuards(SessionGuard)
+  share(
+    @Req() request: SessionRequest,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Body(new SurveyPipe(shareSchema))
+    body: { teamId: string | null; version: number },
+  ) {
+    return this.surveys.share(id, request.user.id, body.teamId, body.version);
+  }
   @Post(":id/publish")
   @UseGuards(SessionGuard)
   publish(
@@ -95,7 +98,6 @@ export class SurveyController {
       "PUBLISHED",
     );
   }
-
   @Post(":id/close")
   @UseGuards(SessionGuard)
   close(

@@ -8,7 +8,8 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const survey = await ownedSurvey((await params).id);
-  if (survey.status !== "DRAFT") redirect(`/panel/encuestas/${survey.id}`);
+  if (survey.status !== "DRAFT" || !survey.access?.canEdit)
+    redirect(`/panel/encuestas/${survey.id}`);
   return (
     <>
       <Badge>Borrador privado</Badge>

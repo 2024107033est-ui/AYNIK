@@ -26,6 +26,9 @@ export default async function Page({
           <Link className="button" href="/panel/encuestas/nueva">
             + Crear encuesta
           </Link>
+          <Link className="button secondary" href="/panel/equipos">
+            Mis equipos
+          </Link>
           <LogoutButton />
         </div>
       </section>
@@ -55,7 +58,7 @@ export default async function Page({
       </div>
       <section className="my-surveys">
         <div className="section-heading">
-          <h2>Mis encuestas</h2>
+          <h2>Mis encuestas y colaboraciones</h2>
           <span>{data.total} en total</span>
         </div>
         {data.surveys.length ? (

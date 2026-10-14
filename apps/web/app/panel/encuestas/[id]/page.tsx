@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SurveySharing } from "../../../../components/team-controls";
+import { surveyRequest } from "../../../../lib/surveys";
 import { ownedSurvey } from "../../../../lib/surveys";
 import { statusLabels } from "../../../../lib/survey-types";
 import { SurveyActions } from "../../../../components/survey-actions";
@@ -9,6 +11,9 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const survey = await ownedSurvey((await params).id);
+  const { teams } = survey.access?.canManage
+    ? await surveyRequest("/teams", true)
+    : { teams: [] };
   return (
     <>
       <Link className="back-link" href="/panel">
@@ -29,7 +34,7 @@ export default async function Page({
           >
             Ver resultados
           </Link>
-          {survey.status === "DRAFT" && (
+          {survey.status === "DRAFT" && survey.access?.canEdit && (
             <Link
               className="button secondary"
               href={`/panel/encuestas/${survey.id}/editar`}
@@ -43,21 +48,29 @@ export default async function Page({
             </Link>
           )}
         </div>
-        <SurveyActions survey={survey} />
+        {survey.access?.canManage && <SurveyActions survey={survey} />}
         {survey.status === "DRAFT" && !survey.questions.length && (
           <p className="field-help">
             Añade al menos una pregunta para poder publicar.
           </p>
         )}
       </section>
+      {survey.access?.canManage && (
+        <SurveySharing
+          id={survey.id}
+          version={survey.version}
+          teamId={survey.teamId}
+          teams={teams}
+        />
+      )}
       <div className="section-heading">
         <h2>Vista de tu encuesta</h2>
         <span>{survey.questions.length} preguntas</span>
       </div>
       <SurveyPreview survey={survey} />
       <p className="notice">
-        Comparte el enlace público para recibir respuestas de otras cuentas.
-        Solo tú puedes consultar los resultados.
+        Comparte el enlace público para recibir respuestas de otras cuentas. El
+        creador y el equipo asignado pueden consultar los resultados.
       </p>
     </>
   );

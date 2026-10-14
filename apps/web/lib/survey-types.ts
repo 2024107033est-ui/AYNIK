@@ -9,6 +9,8 @@ export interface Question {
   position?: number;
 }
 export interface Survey {
+  teamId?: string | null;
+  access?: { canManage: boolean; canEdit: boolean };
   id: string;
   title: string;
   description: string | null;

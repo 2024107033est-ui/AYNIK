@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { apiFetch } from "../../../../lib/auth";
 import { isSameOrigin, SESSION_COOKIE } from "../../../../lib/auth-policy";
-
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 function failure(message: string, status: number) {
   return NextResponse.json(
@@ -22,7 +21,7 @@ async function forward(
       : parts.length === 0 ||
         (parts.length === 2 &&
           uuid.test(parts[0]) &&
-          ["publish", "close", "responses"].includes(parts[1]));
+          ["publish", "close", "responses", "team"].includes(parts[1]));
   if (!valid) return failure("Ruta no encontrada.", 404);
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return failure("Ingresa para continuar.", 401);

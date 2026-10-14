@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Inject,
   Injectable,
   NotFoundException,
@@ -8,7 +9,10 @@ import {
 import { Prisma, SurveyStatus } from "@prisma/client";
 import { PrismaService } from "../prisma.service";
 import type { SurveyInput, SurveyUpdate } from "./survey.schema";
-
+import { TeamService, teamAccess } from "../teams/team.service";
+const accessible = (userId: string): Prisma.SurveyWhereInput => ({
+  OR: [{ ownerId: userId }, { team: { is: teamAccess(userId) } }],
+});
 const questionSelect = {
   id: true,
   title: true,
@@ -38,11 +42,12 @@ const detailSelect = {
   questions: { orderBy: { position: "asc" as const }, select: questionSelect },
 } as const;
 const PAGE_SIZE = 12;
-
 @Injectable()
 export class SurveyService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
-
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(TeamService) private readonly teams: TeamService,
+  ) {}
   private async list(where: Prisma.SurveyWhereInput, page: number) {
     const [surveys, total] = await this.prisma.$transaction([
       this.prisma.survey.findMany({
@@ -62,12 +67,11 @@ export class SurveyService {
     };
   }
   mine(ownerId: string, page: number) {
-    return this.list({ ownerId }, page);
+    return this.list(accessible(ownerId), page);
   }
   published(page: number) {
     return this.list({ status: "PUBLISHED" }, page);
   }
-
   async publicDetail(id: string) {
     const survey = await this.prisma.survey.findFirst({
       where: { id, status: { in: ["PUBLISHED", "CLOSED"] } },
@@ -82,11 +86,70 @@ export class SurveyService {
     db: Prisma.TransactionClient = this.prisma,
   ) {
     const survey = await db.survey.findFirst({
-      where: { id, ownerId },
-      select: detailSelect,
+      where: { id, ...accessible(ownerId) },
+      select: {
+        ...detailSelect,
+        ownerId: true,
+        teamId: true,
+        team: {
+          select: {
+            ownerId: true,
+            members: { where: { userId: ownerId }, select: { role: true } },
+          },
+        },
+      },
     });
     if (!survey) throw new NotFoundException("Encuesta no encontrada.");
-    return survey;
+    const { ownerId: creator, team, ...safe } = survey;
+    return {
+      ...safe,
+      access: {
+        canManage: creator === ownerId,
+        canEdit:
+          creator === ownerId ||
+          team?.ownerId === ownerId ||
+          team?.members[0]?.role === "EDITOR",
+      },
+    };
+  }
+  private async lock(id: string, db: Prisma.TransactionClient) {
+    const rows = await db.$queryRaw<
+      Array<{ teamId: string | null }>
+    >`SELECT "teamId" FROM "Survey" WHERE id=${id}::uuid FOR UPDATE`;
+    if (rows[0]?.teamId) await this.teams.lock(rows[0].teamId, db);
+  }
+  async share(
+    id: string,
+    userId: string,
+    teamId: string | null,
+    version: number,
+  ) {
+    return this.prisma.$transaction(async (db) => {
+      await this.lock(id, db);
+      const survey = await this.owned(id, userId, db);
+      if (!survey.access.canManage)
+        throw new ForbiddenException(
+          "Solo el creador decide con quién compartir.",
+        );
+      if (survey.version !== version)
+        throw new ConflictException(
+          "La encuesta cambió. Recarga antes de continuar.",
+        );
+      if (teamId) {
+        // Lock target separately only when it differs; shared surveys cannot switch directly between teams.
+        if (survey.teamId && survey.teamId !== teamId)
+          throw new ConflictException(
+            "Deja de compartir antes de elegir otro equipo.",
+          );
+        if (survey.teamId !== teamId) await this.teams.lock(teamId, db);
+        await this.teams.require(teamId, userId, db);
+      }
+      await db.survey.update({
+        where: { id },
+        data: { teamId, version: { increment: 1 } },
+      });
+      return { survey: await this.owned(id, userId, db) };
+    });
   }
   async create(ownerId: string, input: SurveyInput) {
     const survey = await this.prisma.survey.create({
@@ -107,8 +170,14 @@ export class SurveyService {
   }
   async update(id: string, ownerId: string, input: SurveyUpdate) {
     return this.prisma.$transaction(async (db) => {
+      await this.lock(id, db);
+      const access = await this.owned(id, ownerId, db);
+      if (!access.access.canEdit)
+        throw new ForbiddenException(
+          "Tu rol permite consultar, pero no editar.",
+        );
       const changed = await db.survey.updateMany({
-        where: { id, ownerId, status: "DRAFT", version: input.version },
+        where: { id, status: "DRAFT", version: input.version },
         data: {
           title: input.title,
           description: input.description,
@@ -140,7 +209,12 @@ export class SurveyService {
     next: "PUBLISHED" | "CLOSED",
   ) {
     return this.prisma.$transaction(async (db) => {
+      await this.lock(id, db);
       const survey = await this.owned(id, ownerId, db);
+      if (!survey.access.canManage)
+        throw new ForbiddenException(
+          "Solo el creador puede publicar o cerrar la encuesta.",
+        );
       const expected: SurveyStatus =
         next === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
       if (survey.status !== expected)

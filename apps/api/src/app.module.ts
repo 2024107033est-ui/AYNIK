@@ -14,6 +14,8 @@ import { SurveyController } from "./surveys/survey.controller";
 import { SurveyService } from "./surveys/survey.service";
 import { ResponseController } from "./responses/response.controller";
 import { ResponseService } from "./responses/response.service";
+import { TeamController } from "./teams/team.controller";
+import { TeamService } from "./teams/team.service";
 @Controller("health")
 export class HealthController {
   @Get() health() {
@@ -40,6 +42,7 @@ export class ReadyController {
     AuthController,
     SurveyController,
     ResponseController,
+    TeamController,
   ],
   providers: [
     PrismaService,
@@ -47,6 +50,7 @@ export class ReadyController {
     SessionGuard,
     SurveyService,
     ResponseService,
+    TeamService,
   ],
 })
 export class AppModule {}

@@ -8,11 +8,13 @@ Encuestas colaborativas · Crea, comparte, participa y consulta resultados.
 - **Hito 2 implementado:** registro, ingreso, cierre de sesión, cuentas persistentes, sesiones revocables y panel privado.
 - **Hito 3 implementado:** encuestas propias, editor de preguntas, borradores privados, publicación, cierre y catálogo público.
 - **Hito 4 implementado:** participación por cuenta, respuestas validadas y resultados privados para el creador.
-- **Siguiente paso:** equipos y colaboración.
+- **Hito 5 implementado:** equipos, invitaciones revocables, roles de lector/editor y encuestas compartidas.
+- **Siguiente paso:** verificación de correo y recuperación de contraseña para preparar el uso público.
 
 Consulta [el alcance y las comprobaciones del Hito 2](docs/HITO-2.md).
 Consulta [el alcance y las comprobaciones del Hito 3](docs/HITO-3.md).
 Consulta [el alcance y las comprobaciones del Hito 4](docs/HITO-4.md).
+Consulta [el alcance y las comprobaciones del Hito 5](docs/HITO-5.md).
 
 ## Arquitectura
 
@@ -48,9 +50,9 @@ pnpm --filter @aynik/api db:validate
 docker compose exec postgres pg_isready -U aynik -d aynik
 ```
 
-Rutas: http://localhost:3000/ , /encuestas, /encuestas/[id], /registrarse, /ingresar, /panel, /panel/encuestas/nueva, /panel/encuestas/[id] y /panel/encuestas/[id]/editar y /panel/encuestas/[id]/resultados. El panel requiere una sesión válida y cada encuesta privada requiere ser propietario. API: http://localhost:3001/api/health. Health comprueba vida del proceso, no conexión a PostgreSQL; database=not_checked evita reportar una conexión no verificada.
+Rutas: http://localhost:3000/ , /encuestas, /encuestas/[id], /registrarse, /ingresar, /panel, /panel/encuestas/nueva, /panel/encuestas/[id] y /panel/encuestas/[id]/editar, /panel/encuestas/[id]/resultados, /panel/equipos y /panel/equipos/[id]. El panel requiere una sesión válida y las encuestas privadas requieren ser creador o integrante del equipo asignado. API: http://localhost:3001/api/health. Health comprueba vida del proceso, no conexión a PostgreSQL; database=not_checked evita reportar una conexión no verificada.
 
-Las cuentas, sesiones, encuestas, preguntas y respuestas usan PostgreSQL real. Los equipos y la colaboración quedan para el siguiente hito. Prisma Client se genera con db:generate y las migraciones están versionadas. La API incorpora cabeceras Helmet, CORS de origen único, límites de solicitudes y validación estricta. No exponer estos servicios de desarrollo a Internet.
+Las cuentas, sesiones, encuestas, preguntas y respuestas usan PostgreSQL real. Los equipos permiten consultar resultados y editar borradores según el rol asignado. Prisma Client se genera con db:generate y las migraciones están versionadas. La API incorpora cabeceras Helmet, CORS de origen único, límites de solicitudes y validación estricta. No exponer estos servicios de desarrollo a Internet.
 
 ## Datos locales
 

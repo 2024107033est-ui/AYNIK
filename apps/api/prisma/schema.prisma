@@ -17,6 +17,9 @@ model Survey {
   version Int @default(1)
   questions Question[]
   responses Response[]
+  teamId String? @db.Uuid
+  team Team? @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  @@index([teamId])
   @@index([status, createdAt])
   @@index([ownerId, createdAt])
 }
@@ -32,6 +35,8 @@ model User {
   email String @unique @db.VarChar(254)
   passwordHash String
   createdAt DateTime @default(now())
+  ownedTeams Team[]
+  memberships TeamMember[]
   sessions Session[]
   surveys Survey[]
   responses Response[]
@@ -89,4 +94,32 @@ model Answer {
   choices String[] @default([])
   @@unique([responseId, questionId])
   @@index([questionId])
+}
+
+model Team {
+ id String @id @default(uuid()) @db.Uuid
+ name String @db.VarChar(80)
+ ownerId String @db.Uuid
+ owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+ createdAt DateTime @default(now())
+ members TeamMember[]
+ surveys Survey[]
+ inviteHash String? @unique @db.Char(64)
+ inviteExpiresAt DateTime?
+ inviteRole TeamRole @default(VIEWER)
+ @@index([ownerId])
+}
+model TeamMember {
+ teamId String @db.Uuid
+ userId String @db.Uuid
+ team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ role TeamRole @default(VIEWER)
+ joinedAt DateTime @default(now())
+ @@id([teamId, userId])
+ @@index([userId])
+}
+enum TeamRole {
+ VIEWER
+ EDITOR
 }

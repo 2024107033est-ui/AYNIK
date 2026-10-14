@@ -66,8 +66,9 @@ export function ResponseForm({ survey }: { survey: Survey }) {
       aria-busy={pending}
     >
       <p className="response-privacy">
-        Una participación por cuenta. El creador verá tus respuestas sin tu
-        nombre ni tu correo. Después del envío no podrás modificarlas.
+        Una participación por cuenta. El creador y su equipo verán tus
+        respuestas sin tu nombre ni tu correo. Después del envío no podrás
+        modificarlas.
       </p>
       <fieldset disabled={pending}>
         {survey.questions.map((q, index) => (

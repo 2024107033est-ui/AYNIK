@@ -44,8 +44,8 @@ export default async function Page({
             : "participaciones registradas"}
         </p>
         <p>
-          Los resultados solo están disponibles para ti. Los nombres y correos
-          de participantes no se muestran.
+          Los resultados están disponibles para el creador y el equipo asignado.
+          Los nombres y correos de participantes no se muestran.
         </p>
       </section>
       {!data.total && (
