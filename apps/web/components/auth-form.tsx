@@ -118,6 +118,11 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
             ? "Crear mi cuenta"
             : "Ingresar a mi espacio"}
       </button>
+      {!register && (
+        <Link className="recovery-link" href="/recuperar-contrasena">
+          Olvidé mi contraseña
+        </Link>
+      )}
       <p className="form-switch">
         {register ? "¿Ya tienes una cuenta?" : "¿Es tu primera vez?"}{" "}
         <Link href={register ? "/ingresar" : "/registrarse"}>

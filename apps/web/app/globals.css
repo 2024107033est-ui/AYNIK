@@ -830,3 +830,28 @@ a:focus-visible {
   flex: 1;
   min-width: 160px;
 }
+
+.security-layout {
+  max-width: 640px;
+  margin: 2rem auto 4rem;
+}
+.security-layout h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  margin: 1.5rem 0 1rem;
+}
+.security-layout hr {
+  border: 0;
+  border-top: 1px solid #dce9e5;
+  margin: 2rem 0;
+}
+.account-email {
+  overflow-wrap: anywhere;
+}
+.recovery-link {
+  color: #087f74;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 600;
+}

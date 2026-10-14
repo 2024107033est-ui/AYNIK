@@ -40,7 +40,16 @@ export default async function Page({
             <dt>Correo</dt>
             <dd>{account.email}</dd>
           </dl>
-          <span className="badge">Sesión activa</span>
+          <span className="badge">
+            {account.emailVerifiedAt
+              ? "Correo verificado"
+              : "Correo por verificar"}
+          </span>
+          <p>
+            <Link className="recovery-link" href="/panel/cuenta">
+              Seguridad de mi cuenta →
+            </Link>
+          </p>
         </Card>
         <Card title="Construye con tu comunidad">
           <div className="empty-state">

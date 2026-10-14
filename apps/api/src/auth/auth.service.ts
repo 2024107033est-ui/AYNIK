@@ -15,6 +15,7 @@ export const publicUserSelect = {
   name: true,
   email: true,
   createdAt: true,
+  emailVerifiedAt: true,
 } as const;
 export type PublicUser = Prisma.UserGetPayload<{
   select: typeof publicUserSelect;
@@ -68,20 +69,28 @@ export class AuthService {
       throw new UnauthorizedException("Correo o contraseña incorrectos.");
     const token = randomBytes(32).toString("hex");
     const expiresAt = new Date(Date.now() + SESSION_MS);
-    await this.prisma.$transaction([
-      this.prisma.session.deleteMany({
+    await this.prisma.$transaction(async (db) => {
+      await db.$queryRaw`SELECT id FROM "User" WHERE id=${user.id}::uuid FOR UPDATE`;
+      const current = await db.user.findUniqueOrThrow({
+        where: { id: user.id },
+        select: { passwordHash: true },
+      });
+      if (current.passwordHash !== user.passwordHash)
+        throw new UnauthorizedException("Correo o contraseña incorrectos.");
+      await db.session.deleteMany({
         where: { userId: user.id, expiresAt: { lte: new Date() } },
-      }),
-      this.prisma.session.create({
+      });
+      await db.session.create({
         data: { userId: user.id, tokenHash: tokenDigest(token), expiresAt },
-      }),
-    ]);
+      });
+    });
     return {
       user: {
         id: user.id,
         name: user.name,
         email: user.email,
         createdAt: user.createdAt,
+        emailVerifiedAt: user.emailVerifiedAt,
       },
       token,
       expiresAt,

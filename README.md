@@ -9,12 +9,14 @@ Encuestas colaborativas · Crea, comparte, participa y consulta resultados.
 - **Hito 3 implementado:** encuestas propias, editor de preguntas, borradores privados, publicación, cierre y catálogo público.
 - **Hito 4 implementado:** participación por cuenta, respuestas validadas y resultados privados para el creador.
 - **Hito 5 implementado:** equipos, invitaciones revocables, roles de lector/editor y encuestas compartidas.
-- **Siguiente paso:** verificación de correo y recuperación de contraseña para preparar el uso público.
+- **Hito 6 implementado:** verificación de correo, recuperación de contraseña y buzón SMTP local.
+- **Siguiente paso:** mejorar la presentación, accesibilidad y exportación de resultados.
 
 Consulta [el alcance y las comprobaciones del Hito 2](docs/HITO-2.md).
 Consulta [el alcance y las comprobaciones del Hito 3](docs/HITO-3.md).
 Consulta [el alcance y las comprobaciones del Hito 4](docs/HITO-4.md).
 Consulta [el alcance y las comprobaciones del Hito 5](docs/HITO-5.md).
+Consulta [el alcance y las comprobaciones del Hito 6](docs/HITO-6.md).
 
 ## Arquitectura
 
@@ -56,7 +58,7 @@ Las cuentas, sesiones, encuestas, preguntas y respuestas usan PostgreSQL real. L
 
 ## Datos locales
 
-docker compose down conserva el volumen. No uses down -v salvo que quieras borrar los datos. Antes de producción configura TLS, gestor de secretos y backups; usa SESSION_COOKIE_SECURE=true. La recuperación de contraseña, la verificación de correo y los controles para operar públicamente quedan pendientes.
+docker compose down conserva el volumen. No uses down -v salvo que quieras borrar los datos. Antes de producción configura TLS, gestor de secretos y backups; usa SESSION_COOKIE_SECURE=true. La recuperación y verificación funcionan con Mailpit local (http://localhost:8025). El envío externo requiere configurar un proveedor SMTP; quedan pendientes la operación pública y sus controles de despliegue.
 
 La ruta /api/ready verifica PostgreSQL mediante Prisma: responde 200 si conecta y 503 si está inaccesible. GitHub Actions ejecuta tipos, pruebas, esquema y compilación en cada push y pull request.
 
@@ -65,3 +67,5 @@ Después de migrar, ejecuta pnpm --filter @aynik/api db:check para verificar esc
 El puerto local de PostgreSQL es 55432 (internamente el contenedor usa 5432), para evitar puertos reservados de Windows. Las APIs y el frontend escuchan en localhost.
 
 Para probar el recorrido del frontend, inicia ambos servicios con pnpm dev o con sus comandos start después de compilar, y ejecuta pnpm --filter @aynik/api test:web. Esa prueba usa cuentas temporales y las elimina al terminar.
+
+Seguridad de cuenta: /panel/cuenta, /recuperar-contrasena, /restablecer-contrasena y /verificar-correo. Los enlaces se entregan en el buzón local durante desarrollo.

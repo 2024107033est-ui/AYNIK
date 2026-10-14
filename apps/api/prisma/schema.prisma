@@ -33,6 +33,8 @@ model User {
   id String @id @default(uuid()) @db.Uuid
   name String @db.VarChar(80)
   email String @unique @db.VarChar(254)
+  emailVerifiedAt DateTime?
+  accountTokens AccountToken[]
   passwordHash String
   createdAt DateTime @default(now())
   ownedTeams Team[]
@@ -122,4 +124,21 @@ model TeamMember {
 enum TeamRole {
  VIEWER
  EDITOR
+}
+
+model AccountToken {
+ id String @id @default(uuid()) @db.Uuid
+ userId String @db.Uuid
+ user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ kind AccountTokenKind
+ tokenHash String @unique @db.Char(64)
+ createdAt DateTime @default(now())
+ expiresAt DateTime
+ usedAt DateTime?
+ @@unique([userId, kind])
+ @@index([expiresAt])
+}
+enum AccountTokenKind {
+ VERIFY
+ RESET
 }

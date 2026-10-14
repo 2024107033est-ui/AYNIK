@@ -8,6 +8,7 @@ export interface Account {
   name: string;
   email: string;
   createdAt: string;
+  emailVerifiedAt: string | null;
 }
 export const API_URL = process.env.API_URL ?? "http://localhost:3001/api";
 
