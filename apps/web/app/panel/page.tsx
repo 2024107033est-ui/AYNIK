@@ -94,14 +94,22 @@ export default async function Page({
                   ? "No hay encuestas en esta página"
                   : "Tu primera encuesta empieza aquí"}
             </h3>
-            <p>Los borradores serán privados hasta que decidas publicarlos.</p>
+            <p>
+              {q || status
+                ? "Prueba otra palabra o limpia los filtros para ver tus encuestas."
+                : "Los borradores serán privados hasta que decidas publicarlos."}
+            </p>
             <Link
               className="button"
-              href={data.total ? "/panel" : "/panel/encuestas/nueva"}
+              href={
+                q || status || data.total ? "/panel" : "/panel/encuestas/nueva"
+              }
             >
-              {data.total
-                ? "Volver a la primera página"
-                : "Crear mi primera encuesta"}
+              {q || status
+                ? "Ver todas mis encuestas"
+                : data.total
+                  ? "Volver a la primera página"
+                  : "Crear mi primera encuesta"}
             </Link>
           </div>
         )}

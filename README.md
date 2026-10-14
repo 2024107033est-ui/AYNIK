@@ -75,3 +75,5 @@ Para probar el recorrido del frontend, inicia ambos servicios con pnpm dev o con
 Seguridad de cuenta: /panel/cuenta, /recuperar-contrasena, /restablecer-contrasena y /verificar-correo. Los enlaces se entregan en el buzón local durante desarrollo.
 
 Operación local: `pnpm run doctor`, `pnpm db:backup` y `pnpm db:backup:verify backups/ARCHIVO.dump`. Las copias contienen datos privados y están excluidas de Git.
+
+Reutilización: [duplicar encuestas como borradores privados](docs/MEJORAS-REUTILIZACION.md).

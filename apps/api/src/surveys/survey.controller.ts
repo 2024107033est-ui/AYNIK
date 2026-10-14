@@ -97,6 +97,15 @@ export class SurveyController {
   ) {
     return this.surveys.share(id, request.user.id, body.teamId, body.version);
   }
+  @Post(":id/duplicate")
+  @UseGuards(SessionGuard)
+  duplicate(
+    @Req() request: SessionRequest,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Body(new SurveyPipe(transitionSchema)) body: { version: number },
+  ) {
+    return this.surveys.duplicate(id, request.user.id, body.version);
+  }
   @Post(":id/publish")
   @UseGuards(SessionGuard)
   publish(

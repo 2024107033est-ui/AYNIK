@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DuplicateSurvey } from "../../../../components/duplicate-survey";
 import { SurveySharing } from "../../../../components/team-controls";
 import { surveyRequest } from "../../../../lib/surveys";
 import { ownedSurvey } from "../../../../lib/surveys";
@@ -68,6 +69,9 @@ export default async function Page({
         <span>{survey.questions.length} preguntas</span>
       </div>
       <SurveyPreview survey={survey} />
+      {survey.access?.canManage && (
+        <DuplicateSurvey id={survey.id} version={survey.version} />
+      )}
       <p className="notice">
         Comparte el enlace público para recibir respuestas de otras cuentas. El
         creador y el equipo asignado pueden consultar los resultados.

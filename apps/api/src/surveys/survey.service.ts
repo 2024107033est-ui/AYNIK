@@ -168,6 +168,40 @@ export class SurveyService {
       return { survey: await this.owned(id, userId, db) };
     });
   }
+  async duplicate(id: string, userId: string, version: number) {
+    return this.prisma.$transaction(async (db) => {
+      await this.lock(id, db);
+      const source = await this.owned(id, userId, db);
+      if (!source.access.canManage)
+        throw new ForbiddenException(
+          "Solo el creador puede duplicar esta encuesta.",
+        );
+      if (source.version !== version)
+        throw new ConflictException(
+          "La encuesta cambió. Recarga antes de duplicarla.",
+        );
+      const survey = await db.survey.create({
+        data: {
+          ownerId: userId,
+          title: `Copia de ${source.title}`.slice(0, 200),
+          description: source.description,
+          questions: {
+            create: source.questions.map(
+              ({ title, type, required, options, position }) => ({
+                title,
+                type,
+                required,
+                options,
+                position,
+              }),
+            ),
+          },
+        },
+        select: detailSelect,
+      });
+      return { survey };
+    });
+  }
   async create(ownerId: string, input: SurveyInput) {
     const survey = await this.prisma.survey.create({
       data: {

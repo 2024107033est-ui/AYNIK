@@ -235,6 +235,49 @@ test("PostgreSQL: teams, invitations, shared access and revocation", async (t) =
       },
     );
     await t.test(
+      "duplication requires creator, current version and strict input; creates an independent private draft",
+      async () => {
+        const path = `/surveys/${surveyId}/duplicate`;
+        await request(server).post(`/api${path}`).send({ version }).expect(401);
+        await call("post", path, outside, { version }).expect(404);
+        await call("post", path, editor, { version }).expect(403);
+        await call("post", path, viewer, { version }).expect(403);
+        await call("post", path, owner, { version, teamId }).expect(400);
+        await call("post", path, owner, { version: version - 1 }).expect(409);
+        const source = (await call("get", `/surveys/${surveyId}`)).body.survey;
+        const copy = (await call("post", path, owner, { version }).expect(201))
+          .body.survey;
+        try {
+          assert.notEqual(copy.id, source.id);
+          assert.equal(copy.title, `Copia de ${source.title}`);
+          assert.equal(copy.status, "DRAFT");
+          assert.equal(copy.version, 1);
+          const record = await db.survey.findUniqueOrThrow({
+            where: { id: copy.id },
+            include: { responses: true },
+          });
+          assert.equal(record.ownerId, owner.id);
+          assert.equal(record.teamId, null);
+          assert.equal(record.responses.length, 0);
+          assert.equal(copy.questions.length, source.questions.length);
+          for (let i = 0; i < copy.questions.length; i++) {
+            const { id: originalId, ...original } = source.questions[i];
+            const { id: copyId, ...copied } = copy.questions[i];
+            assert.notEqual(copyId, originalId);
+            assert.deepEqual(copied, original);
+          }
+          await call("get", `/surveys/${copy.id}`, editor).expect(404);
+          await call("get", `/surveys/public/${copy.id}`, outside).expect(404);
+          assert.deepEqual(
+            (await call("get", `/surveys/${surveyId}`)).body.survey,
+            source,
+          );
+        } finally {
+          await db.survey.delete({ where: { id: copy.id } });
+        }
+      },
+    );
+    await t.test(
       "role changes and removal cannot be escalated and revoke access against concurrent edits",
       async () => {
         await call("put", `/teams/${teamId}/members/${viewer.id}`, viewer, {
@@ -298,6 +341,56 @@ test("PostgreSQL: teams, invitations, shared access and revocation", async (t) =
           viewer,
         ).expect(200);
         await call("get", `/teams/${teamId}`, viewer).expect(404);
+      },
+    );
+    await t.test(
+      "published and closed surveys copy without submissions or source mutations",
+      async () => {
+        const original = await db.survey.findUniqueOrThrow({
+          where: { id: surveyId },
+          include: { questions: true },
+        });
+        await db.response.create({
+          data: {
+            surveyId,
+            respondentId: outside.id,
+            answers: {
+              create: {
+                questionId: original.questions[0].id,
+                text: "Respuesta que no se copia",
+              },
+            },
+          },
+        });
+        for (const status of ["PUBLISHED", "CLOSED"] as const) {
+          if (status === "CLOSED") {
+            await call("post", `/surveys/${surveyId}/close`, owner, {
+              version: original.version,
+            }).expect(201);
+          }
+          const source = await db.survey.findUniqueOrThrow({
+            where: { id: surveyId },
+          });
+          const copy = (
+            await call("post", `/surveys/${surveyId}/duplicate`, owner, {
+              version: source.version,
+            }).expect(201)
+          ).body.survey;
+          try {
+            assert.equal(copy.status, "DRAFT");
+            assert.equal(
+              await db.response.count({ where: { surveyId: copy.id } }),
+              0,
+            );
+            assert.equal(await db.response.count({ where: { surveyId } }), 1);
+            assert.deepEqual(
+              await db.survey.findUniqueOrThrow({ where: { id: surveyId } }),
+              source,
+            );
+          } finally {
+            await db.survey.delete({ where: { id: copy.id } });
+          }
+        }
       },
     );
   } finally {

@@ -34,15 +34,21 @@ export default async function Page({
                 : "La próxima conversación puede ser tuya"}
           </h2>
           <p>
-            {data.total
-              ? "Vuelve al inicio del catálogo para ver las encuestas publicadas."
-              : "Todavía no hay encuestas publicadas. Crea una idea y compártela con tu comunidad."}
+            {q
+              ? "Prueba otra palabra o limpia los filtros para explorar la comunidad."
+              : data.total
+                ? "Vuelve al inicio del catálogo para ver las encuestas publicadas."
+                : "Todavía no hay encuestas publicadas. Crea una idea y compártela con tu comunidad."}
           </p>
           <Link
             className="button"
-            href={data.total ? "/encuestas" : "/panel/encuestas/nueva"}
+            href={q || data.total ? "/encuestas" : "/panel/encuestas/nueva"}
           >
-            {data.total ? "Volver a la primera página" : "Crear una encuesta"}
+            {q
+              ? "Ver todas las encuestas"
+              : data.total
+                ? "Volver a la primera página"
+                : "Crear una encuesta"}
           </Link>
         </section>
       )}

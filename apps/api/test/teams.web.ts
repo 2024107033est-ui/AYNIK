@@ -232,6 +232,65 @@ test("frontend HTTP: team creation, invitation, sharing and role-aware pages", a
       },
     );
     await t.test(
+      "duplicate route protects origin and role; owner gets an editable private copy",
+      async () => {
+        const route = `/api/surveys/${surveyId}/duplicate`;
+        const source = await db.survey.findUniqueOrThrow({
+          where: { id: surveyId },
+        });
+        const body = { version: source.version };
+        assert.equal((await send(route, "", body)).status, 401);
+        assert.equal(
+          (
+            await send(
+              route,
+              owner.cookie,
+              body,
+              "POST",
+              "https://foreign.invalid",
+            )
+          ).status,
+          403,
+        );
+        assert.equal((await send(route, member.cookie, body)).status, 403);
+        assert.ok(
+          !(
+            await (
+              await page(`/panel/encuestas/${surveyId}`, member.cookie)
+            ).text()
+          ).includes("Duplicar como borrador"),
+        );
+        assert.match(
+          await (
+            await page(`/panel/encuestas/${surveyId}`, owner.cookie)
+          ).text(),
+          /Duplicar como borrador/,
+        );
+        const response = await send(route, owner.cookie, body);
+        assert.equal(response.status, 201);
+        const copy = (await response.json()).survey;
+        try {
+          assert.equal(copy.status, "DRAFT");
+          assert.equal(
+            (await page(`/panel/encuestas/${copy.id}/editar`, owner.cookie))
+              .status,
+            200,
+          );
+          assert.equal(
+            (await page(`/panel/encuestas/${copy.id}`, member.cookie)).status,
+            404,
+          );
+        } finally {
+          await db.survey.delete({ where: { id: copy.id } });
+        }
+        const empty = await (
+          await page("/panel?q=nonexistent-fixture-xyz", owner.cookie)
+        ).text();
+        assert.match(empty, /Ver todas mis encuestas/);
+        assert.ok(!empty.includes("Crear mi primera encuesta"));
+      },
+    );
+    await t.test(
       "leaving removes all shared private access and invalidates the old invitation",
       async () => {
         assert.equal(
