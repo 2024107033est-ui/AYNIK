@@ -1,3 +1,4 @@
+import { matchingTemplate } from "../lib/question-templates";
 import type { Survey } from "../lib/survey-types";
 import { questionLabels } from "../lib/survey-types";
 
@@ -9,7 +10,8 @@ export function SurveyPreview({ survey }: { survey: Survey }) {
           <div className="question-caption">
             <span>Pregunta {index + 1}</span>
             <span>
-              {questionLabels[question.type]}
+              {matchingTemplate(question)?.label ??
+                questionLabels[question.type]}
               {question.required ? " · Obligatoria" : " · Opcional"}
             </span>
           </div>

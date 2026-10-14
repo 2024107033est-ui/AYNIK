@@ -1,9 +1,15 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { Question, QuestionType, Survey } from "../lib/survey-types";
 import { questionLabels } from "../lib/survey-types";
+import {
+  questionTemplates,
+  questionGuidance,
+  matchingTemplate,
+  type QuestionTemplate,
+} from "../lib/question-templates";
 
 interface EditorQuestion extends Question {
   key: string;
@@ -22,6 +28,30 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
   );
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (focusKey) document.getElementById(`title-${focusKey}`)?.focus();
+  }, [focusKey]);
+  function addQuestion(template: QuestionTemplate) {
+    if (questions.length >= 20) return;
+    const key = crypto.randomUUID();
+    setFocusKey(key);
+    setQuestions((current) =>
+      current.length >= 20
+        ? current
+        : [
+            ...current,
+            {
+              key,
+              title: template.example,
+              type: template.type,
+              required: true,
+              options: [...template.options],
+              optionText: template.options.join("\n"),
+            },
+          ],
+    );
+  }
   function change(key: string, patch: Partial<EditorQuestion>) {
     setQuestions((current) =>
       current.map((question) =>
@@ -122,27 +152,47 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
                 terminarlas.
               </p>
             </div>
-            <button
-              type="button"
-              className="button secondary"
-              disabled={questions.length >= 20}
-              onClick={() =>
-                setQuestions((current) => [
-                  ...current,
-                  {
-                    key: crypto.randomUUID(),
-                    title: "",
-                    type: "TEXT",
-                    required: true,
-                    options: [],
-                    optionText: "",
-                  },
-                ])
-              }
-            >
-              + Añadir pregunta
-            </button>
           </div>
+          <section
+            className="question-library"
+            aria-labelledby="question-library-title"
+          >
+            <h3 id="question-library-title">
+              Elige cómo quieres que te respondan
+            </h3>
+            <p>
+              Cada opción añade una pregunta de ejemplo. Puedes cambiar el texto
+              y las alternativas antes de guardar.
+            </p>
+            <div className="question-template-grid">
+              {questionTemplates.map((template) => (
+                <button
+                  key={template.id}
+                  type="button"
+                  className="question-template"
+                  disabled={questions.length >= 20}
+                  onClick={() => addQuestion(template)}
+                  aria-label={`Añadir: ${template.label}`}
+                >
+                  <span className="template-icon" aria-hidden="true">
+                    {template.icon}
+                  </span>
+                  <strong>{template.label}</strong>
+                  <span>{template.description}</span>
+                  <small>Ejemplo: {template.example}</small>
+                  <span className="template-add" aria-hidden="true">
+                    + Añadir pregunta
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="field-help" role="status">
+              {questions.length} de 20 preguntas añadidas
+              {questions.length >= 20
+                ? ". Alcanzaste el límite; elimina una para añadir otra."
+                : "."}
+            </p>
+          </section>
           {!questions.length && (
             <div className="card empty-state">
               <h3>La conversación empieza aquí</h3>
@@ -183,6 +233,25 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
                   </button>
                 </div>
               </div>
+              {matchingTemplate({
+                type: question.type,
+                options: question.optionText
+                  .split("\n")
+                  .map((option) => option.trim())
+                  .filter(Boolean),
+              }) && (
+                <span className="badge">
+                  {
+                    matchingTemplate({
+                      type: question.type,
+                      options: question.optionText
+                        .split("\n")
+                        .map((option) => option.trim())
+                        .filter(Boolean),
+                    })?.label
+                  }
+                </span>
+              )}
               <label htmlFor={`title-${question.key}`}>
                 ¿Qué quieres preguntar?
                 <input
@@ -190,6 +259,7 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
                   required
                   minLength={3}
                   maxLength={300}
+                  placeholder={questionGuidance[question.type].example}
                   value={question.title}
                   onChange={(event) =>
                     change(question.key, { title: event.target.value })
@@ -226,6 +296,9 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
                   Respuesta obligatoria
                 </label>
               </div>
+              <p className="question-guidance">
+                {questionGuidance[question.type].description}
+              </p>
               {question.type !== "TEXT" && (
                 <label htmlFor={`options-${question.key}`}>
                   Opciones de respuesta
@@ -242,7 +315,10 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
                   />
                   <span className="field-help">
                     Una opción por línea. Entre 2 y 10 opciones diferentes, de
-                    hasta 120 caracteres.
+                    hasta 120 caracteres. En una escala, conserva el orden de
+                    menor a mayor. Si no todas las personas pueden evaluar la
+                    pregunta, puedes añadir «No aplica» o marcarla como
+                    opcional.
                   </span>
                 </label>
               )}

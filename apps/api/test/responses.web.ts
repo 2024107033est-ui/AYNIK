@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { questionTemplates } from "../../web/lib/question-templates";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -57,6 +58,9 @@ test("frontend HTTP: answering, duplicate protection and private results", async
     assert.equal(ready, true);
     const owner = await account();
     const participant = await account();
+    const satisfaction = questionTemplates.find(
+      (template) => template.id === "satisfaction",
+    )!;
     const survey = await db.survey.create({
       data: {
         ownerId: owner.user.id,
@@ -64,6 +68,13 @@ test("frontend HTTP: answering, duplicate protection and private results", async
         status: "PUBLISHED",
         questions: {
           create: [
+            {
+              title: satisfaction.example,
+              type: satisfaction.type,
+              position: 2,
+              required: true,
+              options: satisfaction.options,
+            },
             {
               title: "Comparte una idea",
               type: "TEXT",
@@ -85,6 +96,10 @@ test("frontend HTTP: answering, duplicate protection and private results", async
     const body = {
       answers: [
         {
+          questionId: survey.questions[2].id,
+          choices: [satisfaction.options[4]],
+        },
+        {
           questionId: survey.questions[0].id,
           text: "Más encuentros culturales",
         },
@@ -97,7 +112,9 @@ test("frontend HTTP: answering, duplicate protection and private results", async
         const visitor = await page(`/encuestas/${survey.id}`);
         assert.ok((await visitor.text()).includes("para responder"));
         const form = await page(`/encuestas/${survey.id}`, participant.cookie);
-        assert.ok((await form.text()).includes("Enviar mis respuestas"));
+        const formHtml = await form.text();
+        assert.ok(formHtml.includes("Enviar mis respuestas"));
+        assert.ok(formHtml.includes(satisfaction.options[4]));
         const own = await page(`/encuestas/${survey.id}`, owner.cookie);
         assert.ok((await own.text()).includes("el creador no participa"));
       },
@@ -119,6 +136,17 @@ test("frontend HTTP: answering, duplicate protection and private results", async
         );
         assert.equal(
           (await send(survey.id, { answers: [] }, participant.cookie)).status,
+          400,
+        );
+        const invalidScale = {
+          answers: body.answers.map((answer) =>
+            answer.questionId === survey.questions[2].id
+              ? { ...answer, choices: satisfaction.options.slice(0, 2) }
+              : answer,
+          ),
+        };
+        assert.equal(
+          (await send(survey.id, invalidScale, participant.cookie)).status,
           400,
         );
         assert.equal(
@@ -158,6 +186,13 @@ test("frontend HTTP: answering, duplicate protection and private results", async
         const html = await response.text();
         assert.ok(html.includes("Más encuentros culturales"));
         assert.ok(html.includes("100%"));
+        assert.ok(html.includes(satisfaction.options[4]));
+        const exported = await page(
+          `/api/surveys/${survey.id}/export`,
+          owner.cookie,
+        );
+        assert.equal(exported.status, 200);
+        assert.ok((await exported.text()).includes(satisfaction.options[4]));
         assert.ok(!html.includes(participant.user.email));
         assert.ok(!html.includes(participant.user.id));
       },

@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { questionTemplates } from "../../web/lib/question-templates";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -91,7 +92,10 @@ test("frontend HTTP: private draft, editor, publication and closed shared page",
         );
         const editor = await page("/panel/encuestas/nueva", owner.cookie);
         assert.equal(editor.status, 200);
-        assert.ok((await editor.text()).includes("Guardar borrador"));
+        const editorHtml = await editor.text();
+        assert.ok(editorHtml.includes("Guardar borrador"));
+        for (const template of questionTemplates)
+          assert.ok(editorHtml.includes(template.label));
       },
     );
     await t.test(
@@ -113,6 +117,12 @@ test("frontend HTTP: private draft, editor, publication and closed shared page",
             description: "Una conversación para nuestra comunidad.",
             version,
             questions: [
+              ...questionTemplates.map((template) => ({
+                title: template.example,
+                type: template.type,
+                required: true,
+                options: template.options,
+              })),
               {
                 title: "¿Cómo podemos mejorar?",
                 type: "TEXT",
@@ -134,7 +144,10 @@ test("frontend HTTP: private draft, editor, publication and closed shared page",
         const panel = await page("/panel", owner.cookie);
         assert.ok((await panel.text()).includes(title));
         const detail = await page(`/panel/encuestas/${id}`, owner.cookie);
-        assert.ok((await detail.text()).includes("Escuchar"));
+        const detailHtml = await detail.text();
+        assert.ok(detailHtml.includes("Escuchar"));
+        assert.ok(detailHtml.includes("Escala de satisfacción"));
+        assert.ok(detailHtml.includes("5 · Muy satisfecho/a"));
       },
     );
     await t.test(

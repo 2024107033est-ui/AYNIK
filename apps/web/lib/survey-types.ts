@@ -36,8 +36,8 @@ export const statusLabels: Record<SurveyStatus, string> = {
 };
 export const questionLabels: Record<QuestionType, string> = {
   TEXT: "Respuesta de texto",
-  SINGLE_CHOICE: "Una opción",
-  MULTIPLE_CHOICE: "Varias opciones",
+  SINGLE_CHOICE: "Opción única",
+  MULTIPLE_CHOICE: "Selección múltiple",
 };
 export function readPage(value: string | string[] | undefined): number {
   const number = Number(typeof value === "string" ? value : "1");

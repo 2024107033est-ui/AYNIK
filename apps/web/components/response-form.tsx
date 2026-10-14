@@ -81,6 +81,13 @@ export function ResponseForm({ survey }: { survey: Survey }) {
                 </span>
                 <span className="response-question-title">{q.title}</span>
               </legend>
+              {q.type !== "TEXT" && (
+                <p className="field-help">
+                  {q.type === "MULTIPLE_CHOICE"
+                    ? "Puedes marcar varias opciones."
+                    : "Elige una sola opción."}
+                </p>
+              )}
               {q.type === "TEXT" ? (
                 <textarea
                   aria-label={q.title}
