@@ -1,1 +1,10 @@
-{"compilerOptions":{"jsx":"react-jsx","strict":true,"moduleResolution":"bundler","module":"esnext","noEmit":true,"skipLibCheck":true}}
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "strict": true,
+    "moduleResolution": "bundler",
+    "module": "esnext",
+    "noEmit": true,
+    "skipLibCheck": true
+  }
+}

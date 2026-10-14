@@ -1,1 +1,7 @@
-{"recommendations":["bradlc.vscode-tailwindcss","Prisma.prisma","ms-azuretools.vscode-docker"]}
+{
+  "recommendations": [
+    "bradlc.vscode-tailwindcss",
+    "Prisma.prisma",
+    "ms-azuretools.vscode-docker"
+  ]
+}

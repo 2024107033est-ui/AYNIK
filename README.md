@@ -1,6 +1,14 @@
 # AYNIK
 
-Encuestas colaborativas · Hito 1 / Grupo 1: fundamentos.
+Encuestas colaborativas · Fundamentos y cuentas con acceso protegido.
+
+## Estado del proyecto
+
+- **Hito 1 completo:** monorepositorio, identidad AYNIK, frontend, API, PostgreSQL 17, Prisma y pruebas automáticas.
+- **Hito 2 implementado:** registro, ingreso, cierre de sesión, cuentas persistentes, sesiones revocables y panel privado.
+- **Siguiente paso:** creación y gestión de encuestas vinculadas a la cuenta, antes de respuestas, equipos y colaboración.
+
+Consulta [el alcance y las comprobaciones del Hito 2](docs/HITO-2.md).
 
 ## Arquitectura
 
@@ -22,29 +30,32 @@ pnpm db:migrate
 pnpm dev
 ```
 
-El generador crea contraseñas aleatorias solo en archivos locales ignorados y no sobrescribe entornos existentes. Nunca subas .env. No hay secretos predeterminados utilizables. La URL DATABASE_URL solo pertenece al backend. NEXT_PUBLIC_API_URL es pública por definición.
+El generador crea contraseñas aleatorias solo en archivos locales ignorados y no sobrescribe entornos existentes. Nunca subas .env. No hay secretos predeterminados utilizables. DATABASE_URL pertenece al backend y API_URL se usa solo en el servidor del frontend.
 
 ## Comprobaciones
 
 ```sh
 pnpm typecheck
 pnpm test
+pnpm --filter @aynik/api test:integration
 pnpm build
+pnpm format:check
 pnpm --filter @aynik/api db:validate
 docker compose exec postgres pg_isready -U aynik -d aynik
 ```
 
-Rutas: http://localhost:3000/ , /encuestas, /panel, /ingresar. API: http://localhost:3001/api/health. Health comprueba vida del proceso, no conexión a PostgreSQL; database=not_checked evita reportar una conexión no verificada.
+Rutas: http://localhost:3000/ , /encuestas, /registrarse, /ingresar y /panel. El panel requiere una sesión válida. API: http://localhost:3001/api/health. Health comprueba vida del proceso, no conexión a PostgreSQL; database=not_checked evita reportar una conexión no verificada.
 
-Las pantallas iniciales no simulan autenticación ni datos reales. Cuentas, creación de encuestas, permisos, respuestas y colaboración quedan para próximos hitos. Survey es el modelo mínimo inicial; Prisma Client se genera con db:generate y la migración inicial está versionada. La API incorpora cabeceras Helmet, CORS de origen único y validación estricta. No exponer estos servicios de desarrollo a Internet.
+Las cuentas y sesiones usan datos reales en PostgreSQL. Las encuestas, respuestas y equipos aún son los siguientes hitos. Survey es el modelo mínimo inicial; Prisma Client se genera con db:generate y las migraciones están versionadas. La API incorpora cabeceras Helmet, CORS de origen único y validación estricta. No exponer estos servicios de desarrollo a Internet.
 
 ## Datos locales
 
-docker compose down conserva el volumen. No uses down -v salvo que quieras borrar los datos. Antes de producción configura TLS, gestor de secretos, backups y autenticación.
-
+docker compose down conserva el volumen. No uses down -v salvo que quieras borrar los datos. Antes de producción configura TLS, gestor de secretos y backups; usa SESSION_COOKIE_SECURE=true. La recuperación de contraseña, la verificación de correo y los controles para operar públicamente quedan pendientes.
 
 La ruta /api/ready verifica PostgreSQL mediante Prisma: responde 200 si conecta y 503 si está inaccesible. GitHub Actions ejecuta tipos, pruebas, esquema y compilación en cada push y pull request.
 
 Después de migrar, ejecuta pnpm --filter @aynik/api db:check para verificar escritura, lectura y eliminación dentro de una transacción.
 
 El puerto local de PostgreSQL es 55432 (internamente el contenedor usa 5432), para evitar puertos reservados de Windows. Las APIs y el frontend escuchan en localhost.
+
+Para probar el recorrido del frontend, inicia ambos servicios con pnpm dev o con sus comandos start después de compilar, y ejecuta pnpm --filter @aynik/api test:web. Esa prueba usa cuentas temporales y las elimina al terminar.

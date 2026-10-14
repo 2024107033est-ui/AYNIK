@@ -20,7 +20,14 @@ jobs:
       - run: pnpm --filter @aynik/api db:check
       - run: pnpm --filter @aynik/api db:validate
       - run: pnpm typecheck
+      - run: pnpm format:check
       - run: pnpm test
+      - run: pnpm --filter @aynik/api test:integration
       - run: pnpm build
+      - name: Check browser-facing authentication
+        run: |
+          pnpm --filter @aynik/api start > /tmp/aynik-api.log 2>&1 &
+          pnpm --filter @aynik/web start > /tmp/aynik-web.log 2>&1 &
+          pnpm --filter @aynik/api test:web
       - if: always()
         run: docker compose down
