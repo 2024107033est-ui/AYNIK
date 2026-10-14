@@ -13,7 +13,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:check": "node scripts/check-db.cjs",
     "test:integration": "tsx --test test/auth.integration.ts test/surveys.integration.ts test/responses.integration.ts test/teams.integration.ts",
-    "test:web": "tsx --test test/web.integration.ts test/surveys.web.ts test/responses.web.ts test/teams.web.ts"
+    "test:web": "node scripts/wait-services.cjs && tsx --test test/web.integration.ts test/surveys.web.ts test/responses.web.ts test/teams.web.ts"
   },
   "dependencies": {
     "@nestjs/common": "12.1.3",
