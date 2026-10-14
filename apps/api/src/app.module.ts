@@ -10,6 +10,8 @@ import { ThrottlerModule } from "@nestjs/throttler";
 import { AuthController } from "./auth/auth.controller";
 import { AuthService } from "./auth/auth.service";
 import { SessionGuard } from "./auth/session.guard";
+import { SurveyController } from "./surveys/survey.controller";
+import { SurveyService } from "./surveys/survey.service";
 @Controller("health")
 export class HealthController {
   @Get() health() {
@@ -30,7 +32,12 @@ export class ReadyController {
 }
 @Module({
   imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }])],
-  controllers: [HealthController, ReadyController, AuthController],
-  providers: [PrismaService, AuthService, SessionGuard],
+  controllers: [
+    HealthController,
+    ReadyController,
+    AuthController,
+    SurveyController,
+  ],
+  providers: [PrismaService, AuthService, SessionGuard, SurveyService],
 })
 export class AppModule {}

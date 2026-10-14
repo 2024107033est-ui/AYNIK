@@ -1,14 +1,45 @@
-import { Card } from "@aynik/ui";
-export default function Page() {
+import { Badge } from "@aynik/ui";
+import Link from "next/link";
+import { publicSurveys } from "../../lib/surveys";
+import { readPage } from "../../lib/survey-types";
+import { SurveyCards } from "../../components/survey-list";
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
+  const data = await publicSurveys(readPage((await searchParams).page));
   return (
     <>
+      <Badge>Encuestas de la comunidad</Badge>
       <h1>Explora las voces de tu comunidad</h1>
-      <Card title="Próximamente">
-        <p>
-          Todavía no hay encuestas publicadas. Este espacio reunirá las
-          iniciativas de la comunidad.
-        </p>
-      </Card>
+      <p>
+        Descubre las preguntas que nos conectan. {data.total} encuestas
+        publicadas.
+      </p>
+      {data.surveys.length ? (
+        <SurveyCards data={data} />
+      ) : (
+        <section className="card empty-state">
+          <span aria-hidden="true">✦</span>
+          <h2>
+            {data.total
+              ? "No hay encuestas en esta página"
+              : "La próxima conversación puede ser tuya"}
+          </h2>
+          <p>
+            {data.total
+              ? "Vuelve al inicio del catálogo para ver las encuestas publicadas."
+              : "Todavía no hay encuestas publicadas. Crea una idea y compártela con tu comunidad."}
+          </p>
+          <Link
+            className="button"
+            href={data.total ? "/encuestas" : "/panel/encuestas/nueva"}
+          >
+            {data.total ? "Volver a la primera página" : "Crear una encuesta"}
+          </Link>
+        </section>
+      )}
     </>
   );
 }

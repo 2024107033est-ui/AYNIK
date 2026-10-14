@@ -24,7 +24,7 @@ jobs:
       - run: pnpm test
       - run: pnpm --filter @aynik/api test:integration
       - run: pnpm build
-      - name: Check browser-facing authentication
+      - name: Check browser-facing account and survey flows
         run: |
           pnpm --filter @aynik/api start > /tmp/aynik-api.log 2>&1 &
           pnpm --filter @aynik/web start > /tmp/aynik-web.log 2>&1 &

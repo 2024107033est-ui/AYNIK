@@ -6,9 +6,11 @@ Encuestas colaborativas · Fundamentos y cuentas con acceso protegido.
 
 - **Hito 1 completo:** monorepositorio, identidad AYNIK, frontend, API, PostgreSQL 17, Prisma y pruebas automáticas.
 - **Hito 2 implementado:** registro, ingreso, cierre de sesión, cuentas persistentes, sesiones revocables y panel privado.
-- **Siguiente paso:** creación y gestión de encuestas vinculadas a la cuenta, antes de respuestas, equipos y colaboración.
+- **Hito 3 implementado:** encuestas propias, editor de preguntas, borradores privados, publicación, cierre y catálogo público.
+- **Siguiente paso:** recibir respuestas válidas y presentar resultados, antes de equipos y colaboración.
 
 Consulta [el alcance y las comprobaciones del Hito 2](docs/HITO-2.md).
+Consulta [el alcance y las comprobaciones del Hito 3](docs/HITO-3.md).
 
 ## Arquitectura
 
@@ -44,9 +46,9 @@ pnpm --filter @aynik/api db:validate
 docker compose exec postgres pg_isready -U aynik -d aynik
 ```
 
-Rutas: http://localhost:3000/ , /encuestas, /registrarse, /ingresar y /panel. El panel requiere una sesión válida. API: http://localhost:3001/api/health. Health comprueba vida del proceso, no conexión a PostgreSQL; database=not_checked evita reportar una conexión no verificada.
+Rutas: http://localhost:3000/ , /encuestas, /encuestas/[id], /registrarse, /ingresar, /panel, /panel/encuestas/nueva, /panel/encuestas/[id] y /panel/encuestas/[id]/editar. El panel requiere una sesión válida y cada encuesta privada requiere ser propietario. API: http://localhost:3001/api/health. Health comprueba vida del proceso, no conexión a PostgreSQL; database=not_checked evita reportar una conexión no verificada.
 
-Las cuentas y sesiones usan datos reales en PostgreSQL. Las encuestas, respuestas y equipos aún son los siguientes hitos. Survey es el modelo mínimo inicial; Prisma Client se genera con db:generate y las migraciones están versionadas. La API incorpora cabeceras Helmet, CORS de origen único y validación estricta. No exponer estos servicios de desarrollo a Internet.
+Las cuentas, sesiones, encuestas y preguntas usan PostgreSQL real. Las respuestas y equipos aún son los siguientes hitos. Prisma Client se genera con db:generate y las migraciones están versionadas. La API incorpora cabeceras Helmet, CORS de origen único, límites de solicitudes y validación estricta. No exponer estos servicios de desarrollo a Internet.
 
 ## Datos locales
 
