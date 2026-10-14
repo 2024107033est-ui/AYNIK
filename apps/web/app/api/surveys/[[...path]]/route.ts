@@ -22,7 +22,7 @@ async function forward(
       : parts.length === 0 ||
         (parts.length === 2 &&
           uuid.test(parts[0]) &&
-          ["publish", "close"].includes(parts[1]));
+          ["publish", "close", "responses"].includes(parts[1]));
   if (!valid) return failure("Ruta no encontrada.", 404);
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return failure("Ingresa para continuar.", 401);
@@ -51,7 +51,7 @@ async function forward(
     );
     if (response.status >= 500)
       return failure(
-        "No pudimos guardar los cambios. Intenta nuevamente.",
+        "No pudimos confirmar la operación. Revisa el estado antes de volver a intentar.",
         503,
       );
     if (response.status === 429)
@@ -66,7 +66,7 @@ async function forward(
     });
   } catch {
     return failure(
-      "No pudimos conectar con AYNIK. Tus cambios todavía no se guardaron.",
+      "No pudimos confirmar la operación. Revisa el estado antes de volver a intentar.",
       503,
     );
   }

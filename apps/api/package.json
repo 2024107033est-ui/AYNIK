@@ -12,8 +12,8 @@
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate deploy",
     "db:check": "node scripts/check-db.cjs",
-    "test:integration": "tsx --test test/auth.integration.ts test/surveys.integration.ts",
-    "test:web": "tsx --test test/web.integration.ts test/surveys.web.ts"
+    "test:integration": "tsx --test test/auth.integration.ts test/surveys.integration.ts test/responses.integration.ts",
+    "test:web": "tsx --test test/web.integration.ts test/surveys.web.ts test/responses.web.ts"
   },
   "dependencies": {
     "@nestjs/common": "12.1.3",

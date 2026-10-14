@@ -651,3 +651,126 @@ a:focus-visible {
     gap: 10px;
   }
 }
+.response-privacy {
+  font-size: 14px;
+  padding: 18px;
+  background: #eaf5f0;
+  border-radius: 12px;
+}
+.response-question {
+  margin: 24px 0;
+}
+.response-question legend {
+  width: 100%;
+  padding: 0;
+  margin-bottom: 20px;
+}
+.response-question-title {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.response-options {
+  display: grid;
+  gap: 12px;
+}
+.response-form .response-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 15px;
+  border: 1px solid #dce9e5;
+  border-radius: 9px;
+  font-weight: 400;
+}
+.response-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
+.response-form .response-option input[type="radio"] {
+  width: 18px;
+  padding: 0;
+}
+.clear-choice {
+  background: transparent;
+  color: #087f74;
+  text-align: left;
+  text-decoration: underline;
+  padding: 8px;
+}
+.response-success {
+  margin: 24px 0;
+  background: #eaf5f0;
+}
+.response-success h2 {
+  font-size: 24px;
+  font-weight: 700;
+}
+.response-form > .form-error {
+  margin: 20px 0;
+}
+.result-total strong {
+  font-size: 44px;
+  color: var(--primary);
+  margin-right: 12px;
+}
+.result-question {
+  margin: 24px 0;
+}
+.result-question h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+.result-option {
+  margin: 18px 0;
+}
+.result-option > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.result-option strong {
+  white-space: nowrap;
+}
+.result-option meter {
+  width: 100%;
+  height: 15px;
+  margin-top: 8px;
+  accent-color: var(--primary);
+}
+.result-option meter::-webkit-meter-bar {
+  background: #e8f1ed;
+  border: 0;
+  border-radius: 10px;
+}
+.result-option meter::-webkit-meter-optimum-value {
+  background: #0d9488;
+  border-radius: 10px;
+}
+.text-results {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.text-results li {
+  background: #f4f9f7;
+  padding: 16px;
+  border-radius: 9px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.notice a {
+  color: #087f74;
+  font-weight: 700;
+  text-decoration: underline;
+}

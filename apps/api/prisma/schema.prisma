@@ -16,6 +16,7 @@ model Survey {
   owner User? @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   version Int @default(1)
   questions Question[]
+  responses Response[]
   @@index([status, createdAt])
   @@index([ownerId, createdAt])
 }
@@ -33,6 +34,7 @@ model User {
   createdAt DateTime @default(now())
   sessions Session[]
   surveys Survey[]
+  responses Response[]
 }
 
 model Session {
@@ -55,6 +57,7 @@ model Question {
   required Boolean @default(true)
   options String[] @default([])
   position Int
+  answers Answer[]
   @@unique([surveyId, position])
 }
 
@@ -62,4 +65,28 @@ enum QuestionType {
   TEXT
   SINGLE_CHOICE
   MULTIPLE_CHOICE
+}
+
+model Response {
+  id String @id @default(uuid()) @db.Uuid
+  surveyId String @db.Uuid
+  survey Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  respondentId String @db.Uuid
+  respondent User @relation(fields: [respondentId], references: [id], onDelete: Restrict)
+  submittedAt DateTime @default(now())
+  answers Answer[]
+  @@unique([surveyId, respondentId])
+  @@index([surveyId, submittedAt])
+}
+
+model Answer {
+  id String @id @default(uuid()) @db.Uuid
+  responseId String @db.Uuid
+  response Response @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  questionId String @db.Uuid
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text String? @db.VarChar(2000)
+  choices String[] @default([])
+  @@unique([responseId, questionId])
+  @@index([questionId])
 }

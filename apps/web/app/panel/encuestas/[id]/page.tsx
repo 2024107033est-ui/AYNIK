@@ -23,6 +23,12 @@ export default async function Page({
           <p className="survey-description">{survey.description}</p>
         )}
         <div className="actions">
+          <Link
+            className="button secondary"
+            href={`/panel/encuestas/${survey.id}/resultados`}
+          >
+            Ver resultados
+          </Link>
           {survey.status === "DRAFT" && (
             <Link
               className="button secondary"
@@ -50,8 +56,8 @@ export default async function Page({
       </div>
       <SurveyPreview survey={survey} />
       <p className="notice">
-        En este hito puedes crear, publicar y compartir la vista de tu encuesta.
-        La recepción de respuestas será el siguiente paso.
+        Comparte el enlace público para recibir respuestas de otras cuentas.
+        Solo tú puedes consultar los resultados.
       </p>
     </>
   );

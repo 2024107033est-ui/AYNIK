@@ -1,0 +1,10 @@
+CREATE TABLE "Response" ("id" UUID NOT NULL, "surveyId" UUID NOT NULL, "respondentId" UUID NOT NULL, "submittedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "Response_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "Response_surveyId_respondentId_key" ON "Response"("surveyId", "respondentId");
+CREATE INDEX "Response_surveyId_submittedAt_idx" ON "Response"("surveyId", "submittedAt");
+ALTER TABLE "Response" ADD CONSTRAINT "Response_surveyId_fkey" FOREIGN KEY ("surveyId") REFERENCES "Survey"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Response" ADD CONSTRAINT "Response_respondentId_fkey" FOREIGN KEY ("respondentId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+CREATE TABLE "Answer" ("id" UUID NOT NULL, "responseId" UUID NOT NULL, "questionId" UUID NOT NULL, "text" VARCHAR(2000), "choices" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[], CONSTRAINT "Answer_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "Answer_responseId_questionId_key" ON "Answer"("responseId", "questionId");
+CREATE INDEX "Answer_questionId_idx" ON "Answer"("questionId");
+ALTER TABLE "Answer" ADD CONSTRAINT "Answer_responseId_fkey" FOREIGN KEY ("responseId") REFERENCES "Response"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Answer" ADD CONSTRAINT "Answer_questionId_fkey" FOREIGN KEY ("questionId") REFERENCES "Question"("id") ON DELETE CASCADE ON UPDATE CASCADE;

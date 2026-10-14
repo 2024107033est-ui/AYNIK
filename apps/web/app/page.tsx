@@ -37,8 +37,8 @@ export default function Home() {
       <section className="notice">
         <h2>Estamos construyendo AYNIK</h2>
         <p>
-          Ya puedes crear tu cuenta, preparar preguntas y publicar encuestas. La
-          recepción de respuestas y la colaboración serán los próximos pasos.
+          Ya puedes crear tu cuenta, publicar encuestas, participar y consultar
+          los resultados de tus encuestas. Los equipos serán el próximo paso.
         </p>
       </section>
     </>
