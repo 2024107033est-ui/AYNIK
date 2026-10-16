@@ -11,3 +11,8 @@ coverage/
 
 # Database dumps contain private data and never belong in Git.
 /backups/
+
+/apps/desktop/release/
+/apps/desktop/test-output/
+
+/apps/desktop/build-cache/

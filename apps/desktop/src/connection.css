@@ -1,0 +1,131 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f2f8f6;
+  color: #173e36;
+  font:
+    16px/1.6 "Segoe UI",
+    sans-serif;
+}
+main {
+  max-width: 660px;
+  margin: 48px auto;
+  padding: 32px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 25px;
+}
+.brand span {
+  display: grid;
+  place-items: center;
+  background: #0d9488;
+  color: white;
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+}
+.brand small {
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid #bbd6cd;
+  border-radius: 20px;
+  padding: 3px 12px;
+}
+.eyebrow {
+  color: #0f766e;
+  font-weight: 700;
+  letter-spacing: 2px;
+  font-size: 11px;
+  margin-top: 40px;
+}
+h1 {
+  font-size: 38px;
+  line-height: 1.15;
+  letter-spacing: -1px;
+  margin: 12px 0;
+}
+.intro,
+footer,
+#hint {
+  color: #526e66;
+}
+form {
+  background: white;
+  border: 1px solid #d7e6df;
+  padding: 26px;
+  border-radius: 20px;
+  margin: 26px 0;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid #a7c8bd;
+  border-radius: 9px;
+  font: inherit;
+}
+#hint,
+footer {
+  font-size: 12px;
+}
+button {
+  background: #0d9488;
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 20px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 3px;
+}
+#status {
+  font-size: 14px;
+  color: #9f3131;
+  overflow-wrap: anywhere;
+  margin-bottom: 0;
+}
+.note {
+  border-left: 3px solid #0d9488;
+  padding-left: 18px;
+  font-size: 14px;
+}
+.note p {
+  margin-top: 4px;
+  color: #526e66;
+}
+footer {
+  margin-top: 25px;
+}
+@media (max-width: 600px) {
+  main {
+    margin: 10px auto;
+    padding: 20px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  form {
+    padding: 20px;
+  }
+}

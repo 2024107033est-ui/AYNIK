@@ -18,7 +18,10 @@
     "format:check": "prettier --check .",
     "doctor": "node scripts/doctor.cjs",
     "db:backup": "node scripts/backup.cjs",
-    "db:backup:verify": "node scripts/backup.cjs --verify"
+    "db:backup:verify": "node scripts/backup.cjs --verify",
+    "desktop:start": "pnpm --filter @aynik/desktop start",
+    "desktop:pack": "pnpm --filter @aynik/desktop pack",
+    "desktop:dist": "pnpm --filter @aynik/desktop dist:win"
   },
   "devDependencies": {
     "prettier": "^3.9.10"

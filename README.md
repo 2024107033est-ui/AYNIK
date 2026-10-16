@@ -77,3 +77,7 @@ Seguridad de cuenta: /panel/cuenta, /recuperar-contrasena, /restablecer-contrase
 Operación local: `pnpm run doctor`, `pnpm db:backup` y `pnpm db:backup:verify backups/ARCHIVO.dump`. Las copias contienen datos privados y están excluidas de Git.
 
 Reutilización: [duplicar encuestas como borradores privados](docs/MEJORAS-REUTILIZACION.md).
+
+## Escritorio conectado
+
+Cliente Windows: `pnpm desktop:start`. Para generar el instalador: `pnpm desktop:dist`. Consulta [la guía de escritorio](docs/ESCRITORIO.md). Necesita el servidor web activo; el despliegue remoto y la firma del instalador están pendientes.

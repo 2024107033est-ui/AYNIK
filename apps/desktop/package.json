@@ -1,0 +1,51 @@
+{
+  "name": "@aynik/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cliente de escritorio conectado de AYNIK",
+  "author": "AYNIK",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build": "node scripts/check.cjs",
+    "test": "node --test test/*.test.cjs",
+    "pack": "node scripts/package.cjs --dir",
+    "dist:win": "node scripts/package.cjs",
+    "test:smoke": "electron scripts/smoke.cjs"
+  },
+  "devDependencies": {
+    "electron": "44.7.2",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "app.aynik.desktop",
+    "productName": "AYNIK",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "AYNIK-${version}-Windows-${arch}.${ext}",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AYNIK",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
