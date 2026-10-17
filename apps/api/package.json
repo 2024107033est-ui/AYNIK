@@ -12,8 +12,8 @@
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate deploy",
     "db:check": "node scripts/check-db.cjs",
-    "test:integration": "tsx --test test/auth.integration.ts test/surveys.integration.ts test/responses.integration.ts test/teams.integration.ts test/account-security.integration.ts",
-    "test:web": "node scripts/wait-services.cjs && tsx --test test/web.integration.ts test/surveys.web.ts test/responses.web.ts test/teams.web.ts test/account-security.web.ts"
+    "test:integration": "tsx --test test/auth.integration.ts test/surveys.integration.ts test/responses.integration.ts test/teams.integration.ts test/account-security.integration.ts test/web-features.integration.ts",
+    "test:web": "node scripts/wait-services.cjs && tsx --test test/web.integration.ts test/surveys.web.ts test/responses.web.ts test/teams.web.ts test/account-security.web.ts test/web-features.web.ts"
   },
   "dependencies": {
     "@nestjs/common": "12.1.3",
@@ -24,8 +24,10 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
     "dotenv": "^17.2.0",
+    "exceljs": "^4.4.0",
     "helmet": "^8.1.0",
     "nodemailer": "^10.1.0",
+    "pdfkit": "^0.20.2",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.1.0"
@@ -34,6 +36,7 @@
     "@nestjs/testing": "12.1.3",
     "@types/node": "^24.0.0",
     "@types/nodemailer": "^8.0.2",
+    "@types/pdfkit": "^0.17.6",
     "@types/supertest": "^6.0.0",
     "prisma": "6.19.3",
     "supertest": "^7.1.0",

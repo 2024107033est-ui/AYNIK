@@ -1,8 +1,20 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { matchingTemplate } from "../lib/question-templates";
+import {
+  isTextQuestion,
+  questionLabels,
+  scaleOptions,
+} from "../lib/survey-types";
 import type { Survey } from "../lib/survey-types";
-export function ResponseForm({ survey }: { survey: Survey }) {
+export function ResponseForm({
+  survey,
+  preview = false,
+}: {
+  survey: Survey;
+  preview?: boolean;
+}) {
   const router = useRouter();
   const [texts, setTexts] = useState<Record<string, string>>({});
   const [choices, setChoices] = useState<Record<string, string[]>>({});
@@ -15,10 +27,30 @@ export function ResponseForm({ survey }: { survey: Survey }) {
     const missing = survey.questions.findIndex(
       (q) =>
         q.required &&
-        (q.type === "TEXT" ? !texts[q.id!]?.trim() : !choices[q.id!]?.length),
+        (isTextQuestion(q.type)
+          ? !texts[q.id!]?.trim()
+          : !choices[q.id!]?.length),
     );
     if (missing >= 0) {
       setError(`Completa la pregunta ${missing + 1} antes de enviar.`);
+      return;
+    }
+    const invalid = survey.questions.findIndex(
+      (q) =>
+        q.type === "MULTIPLE_CHOICE" &&
+        (choices[q.id!]?.length ?? 0) > 0 &&
+        ((choices[q.id!]?.length ?? 0) < (q.minSelections ?? 1) ||
+          (choices[q.id!]?.length ?? 0) >
+            (q.maxSelections ?? q.options.length)),
+    );
+    if (invalid >= 0) {
+      setError(
+        `Revisa los límites de selección de la pregunta ${invalid + 1}.`,
+      );
+      return;
+    }
+    if (preview) {
+      setDone(true);
       return;
     }
     setPending(true);
@@ -29,8 +61,8 @@ export function ResponseForm({ survey }: { survey: Survey }) {
         body: JSON.stringify({
           answers: survey.questions.map((q) => ({
             questionId: q.id,
-            text: q.type === "TEXT" ? (texts[q.id!] ?? "") : "",
-            choices: q.type === "TEXT" ? [] : (choices[q.id!] ?? []),
+            text: isTextQuestion(q.type) ? (texts[q.id!] ?? "") : "",
+            choices: isTextQuestion(q.type) ? [] : (choices[q.id!] ?? []),
           })),
         }),
       });
@@ -54,9 +86,19 @@ export function ResponseForm({ survey }: { survey: Survey }) {
       <section className="card response-success" role="status">
         <h2>Gracias por compartir tu voz</h2>
         <p>
-          Tu respuesta quedó registrada. Solo se admite una participación por
-          cuenta.
+          {preview
+            ? "Vista previa completada. No se guardó ninguna respuesta."
+            : "Tu respuesta quedó registrada. Gracias por participar."}
         </p>
+        {preview && (
+          <button
+            className="button secondary"
+            type="button"
+            onClick={() => setDone(false)}
+          >
+            Volver a probar
+          </button>
+        )}
       </section>
     );
   return (
@@ -66,9 +108,23 @@ export function ResponseForm({ survey }: { survey: Survey }) {
       aria-busy={pending}
     >
       <p className="response-privacy">
-        Una participación por cuenta. El creador y su equipo verán tus
-        respuestas sin tu nombre ni tu correo. Después del envío no podrás
-        modificarlas.
+        {preview
+          ? "Modo de prueba: tus respuestas no se enviarán."
+          : survey.participationMode === "PUBLIC"
+            ? "Puedes responder sin cuenta. Usamos una cookie para limitar repeticiones en este navegador; otro navegador podría permitir otra participación."
+            : "Una participación por cuenta."}{" "}
+        El creador y su equipo verán las respuestas sin tu nombre ni correo.
+        Evita incluir datos personales en los textos.
+      </p>
+      <p className="field-help" aria-live="polite">
+        {
+          survey.questions.filter((q) =>
+            isTextQuestion(q.type)
+              ? texts[q.id!]?.trim()
+              : choices[q.id!]?.length,
+          ).length
+        }{" "}
+        de {survey.questions.length} preguntas respondidas
       </p>
       <fieldset disabled={pending}>
         {survey.questions.map((q, index) => (
@@ -77,18 +133,63 @@ export function ResponseForm({ survey }: { survey: Survey }) {
               <legend id={`question-${q.id}`}>
                 <span className="question-caption">
                   Pregunta {index + 1} ·{" "}
+                  {matchingTemplate(q)?.label ?? questionLabels[q.type]} ·{" "}
                   {q.required ? "Obligatoria" : "Opcional"}
                 </span>
                 <span className="response-question-title">{q.title}</span>
               </legend>
-              {q.type !== "TEXT" && (
+              {!isTextQuestion(q.type) && (
                 <p className="field-help">
                   {q.type === "MULTIPLE_CHOICE"
-                    ? "Puedes marcar varias opciones."
+                    ? `Elige entre ${q.minSelections ?? 1} y ${q.maxSelections ?? q.options.length} opciones${q.required ? "." : ", o deja la pregunta sin responder."}`
                     : "Elige una sola opción."}
                 </p>
               )}
-              {q.type === "TEXT" ? (
+              {["NPS", "SATISFACTION", "RATING"].includes(q.type) && (
+                <p className="field-help">
+                  {q.type === "NPS"
+                    ? "0: nada probable · 10: muy probable"
+                    : q.type === "SATISFACTION"
+                      ? "1: muy insatisfecho · 5: muy satisfecho"
+                      : "1: mínima valoración · 5: máxima valoración"}
+                </p>
+              )}
+              {isTextQuestion(q.type) && q.type !== "TEXT" ? (
+                <input
+                  aria-label={q.title}
+                  type={
+                    q.type === "NUMBER"
+                      ? "number"
+                      : q.type === "DATE"
+                        ? "date"
+                        : "text"
+                  }
+                  step={q.type === "NUMBER" ? "any" : undefined}
+                  min={
+                    q.type === "NUMBER"
+                      ? -1e12
+                      : q.type === "DATE"
+                        ? "0001-01-01"
+                        : undefined
+                  }
+                  max={
+                    q.type === "NUMBER"
+                      ? 1e12
+                      : q.type === "DATE"
+                        ? "9999-12-31"
+                        : undefined
+                  }
+                  maxLength={300}
+                  required={q.required}
+                  value={texts[q.id!] ?? ""}
+                  onChange={(e) =>
+                    setTexts((current) => ({
+                      ...current,
+                      [q.id!]: e.target.value,
+                    }))
+                  }
+                />
+              ) : q.type === "TEXT" ? (
                 <textarea
                   aria-label={q.title}
                   required={q.required}
@@ -103,11 +204,19 @@ export function ResponseForm({ survey }: { survey: Survey }) {
                   }
                 />
               ) : (
-                <div className="response-options">
+                <div
+                  className={
+                    scaleOptions(q.type).length
+                      ? "response-options scale-options"
+                      : "response-options"
+                  }
+                >
                   {q.options.map((option) => (
                     <label className="response-option" key={option}>
                       <input
-                        type={q.type === "SINGLE_CHOICE" ? "radio" : "checkbox"}
+                        type={
+                          q.type !== "MULTIPLE_CHOICE" ? "radio" : "checkbox"
+                        }
                         name={`question-${q.id}`}
                         value={option}
                         checked={(choices[q.id!] ?? []).includes(option)}
@@ -115,7 +224,7 @@ export function ResponseForm({ survey }: { survey: Survey }) {
                           setChoices((current) => ({
                             ...current,
                             [q.id!]:
-                              q.type === "SINGLE_CHOICE"
+                              q.type !== "MULTIPLE_CHOICE"
                                 ? [option]
                                 : event.target.checked
                                   ? [...(current[q.id!] ?? []), option]
@@ -125,10 +234,14 @@ export function ResponseForm({ survey }: { survey: Survey }) {
                           }))
                         }
                       />
-                      <span>{option}</span>
+                      <span>
+                        {q.type === "RATING"
+                          ? `${"★".repeat(Number(option))} (${option})`
+                          : option}
+                      </span>
                     </label>
                   ))}
-                  {!q.required && q.type === "SINGLE_CHOICE" && (
+                  {!q.required && q.type !== "MULTIPLE_CHOICE" && (
                     <button
                       className="clear-choice"
                       type="button"
@@ -151,7 +264,11 @@ export function ResponseForm({ survey }: { survey: Survey }) {
         </p>
       )}
       <button className="button" disabled={pending} type="submit">
-        {pending ? "Enviando…" : "Enviar mis respuestas"}
+        {pending
+          ? "Enviando…"
+          : preview
+            ? "Probar respuestas"
+            : "Enviar mis respuestas"}
       </button>
     </form>
   );

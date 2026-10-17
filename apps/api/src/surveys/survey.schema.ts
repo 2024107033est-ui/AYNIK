@@ -12,7 +12,19 @@ export const questionSchema = z
         (value) => !value.includes("\u0000"),
         "El texto contiene un carácter no válido.",
       ),
-    type: z.enum(["TEXT", "SINGLE_CHOICE", "MULTIPLE_CHOICE"]),
+    type: z.enum([
+      "TEXT",
+      "SHORT_TEXT",
+      "NUMBER",
+      "DATE",
+      "RATING",
+      "NPS",
+      "SATISFACTION",
+      "SINGLE_CHOICE",
+      "MULTIPLE_CHOICE",
+    ]),
+    minSelections: z.number().int().min(1).max(10).nullable().optional(),
+    maxSelections: z.number().int().min(1).max(10).nullable().optional(),
     required: z.boolean().default(true),
     options: z
       .array(
@@ -26,16 +38,54 @@ export const questionSchema = z
             "El texto contiene un carácter no válido.",
           ),
       )
-      .max(10)
+      .max(11)
       .default([]),
   })
   .superRefine((question, context) => {
-    if (question.type === "TEXT" && question.options.length)
+    const fixed =
+      question.type === "NPS"
+        ? Array.from({ length: 11 }, (_, i) => String(i))
+        : ["RATING", "SATISFACTION"].includes(question.type)
+          ? ["1", "2", "3", "4", "5"]
+          : null;
+    if (
+      fixed &&
+      (question.options.length !== fixed.length ||
+        question.options.some((v, i) => v !== fixed[i]))
+    )
+      context.addIssue({
+        code: "custom",
+        message: "Conserva los valores de la escala.",
+      });
+    if (
+      ["SINGLE_CHOICE", "MULTIPLE_CHOICE"].includes(question.type) &&
+      question.options.length > 10
+    )
+      context.addIssue({ code: "custom", message: "Máximo 10 opciones." });
+    if (
+      (question.minSelections || question.maxSelections) &&
+      (question.type !== "MULTIPLE_CHOICE" ||
+        (question.minSelections ?? 1) >
+          (question.maxSelections ?? question.options.length) ||
+        (question.maxSelections ?? 0) > question.options.length)
+    )
+      context.addIssue({
+        code: "custom",
+        message: "Revisa los límites de selección múltiple.",
+      });
+
+    if (
+      ["TEXT", "SHORT_TEXT", "NUMBER", "DATE"].includes(question.type) &&
+      question.options.length
+    )
       context.addIssue({
         code: "custom",
         message: "Las preguntas de texto no llevan opciones.",
       });
-    if (question.type !== "TEXT" && question.options.length < 2)
+    if (
+      ["SINGLE_CHOICE", "MULTIPLE_CHOICE"].includes(question.type) &&
+      question.options.length < 2
+    )
       context.addIssue({
         code: "custom",
         message: "Añade al menos 2 opciones de respuesta.",
@@ -68,6 +118,9 @@ export const surveySchema = z.strictObject({
       "El texto contiene un carácter no válido.",
     )
     .default(""),
+  participationMode: z.enum(["ACCOUNT", "PUBLIC"]).default("ACCOUNT"),
+  closesAt: z.string().datetime({ offset: true }).nullable().default(null),
+  maxResponses: z.number().int().min(1).max(1000000).nullable().default(null),
   questions: z.array(questionSchema).max(20).default([]),
 });
 export const updateSurveySchema = surveySchema.extend({

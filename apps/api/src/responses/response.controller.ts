@@ -1,3 +1,4 @@
+import { summaryExcel, summaryPdf } from "./results-export";
 import {
   Body,
   Res,
@@ -19,11 +20,25 @@ import { responseSchema, type ResponseInput } from "./response.schema";
 import { ResponseService } from "./response.service";
 import { summaryCsv } from "./results-csv";
 @Controller("surveys")
-@UseGuards(ThrottlerGuard, SessionGuard)
+@UseGuards(ThrottlerGuard)
 export class ResponseController {
   constructor(
     @Inject(ResponseService) private readonly responses: ResponseService,
   ) {}
+  @Post("public/:id/responses")
+  guest(
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Req() request: { headers: Record<string, string> },
+    @Body(new SurveyPipe(responseSchema)) input: ResponseInput,
+  ) {
+    return this.responses.submit(
+      id,
+      null,
+      input,
+      request.headers["x-guest-token"],
+    );
+  }
+  @UseGuards(SessionGuard)
   @Get(":id/participation")
   @Header("Cache-Control", "no-store")
   participation(
@@ -32,6 +47,7 @@ export class ResponseController {
   ) {
     return this.responses.participation(id, request.user.id);
   }
+  @UseGuards(SessionGuard)
   @Post(":id/responses")
   submit(
     @Param("id", new ParseUUIDPipe()) id: string,
@@ -40,6 +56,7 @@ export class ResponseController {
   ) {
     return this.responses.submit(id, request.user.id, input);
   }
+  @UseGuards(SessionGuard)
   @Get(":id/results.csv")
   @Header("Cache-Control", "no-store")
   async export(
@@ -62,6 +79,54 @@ export class ResponseController {
     response.setHeader("Cache-Control", "no-store");
     response.send(csv);
   }
+  @UseGuards(SessionGuard)
+  @Get(":id/results.xlsx")
+  @Header("Cache-Control", "no-store")
+  async excel(
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Req() request: SessionRequest,
+    @Res()
+    response: {
+      setHeader(name: string, value: string): void;
+      send(body: Buffer): unknown;
+    },
+  ) {
+    const body = await summaryExcel(
+      await this.responses.results(id, request.user.id, 1),
+    );
+    response.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    response.setHeader(
+      "Content-Disposition",
+      'attachment; filename="aynik-resultados.xlsx"',
+    );
+    response.send(body);
+  }
+  @UseGuards(SessionGuard)
+  @Get(":id/results.pdf")
+  @Header("Cache-Control", "no-store")
+  async pdf(
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Req() request: SessionRequest,
+    @Res()
+    response: {
+      setHeader(name: string, value: string): void;
+      send(body: Buffer): unknown;
+    },
+  ) {
+    const body = await summaryPdf(
+      await this.responses.results(id, request.user.id, 1),
+    );
+    response.setHeader("Content-Type", "application/pdf");
+    response.setHeader(
+      "Content-Disposition",
+      'attachment; filename="aynik-resultados.pdf"',
+    );
+    response.send(body);
+  }
+  @UseGuards(SessionGuard)
   @Get(":id/results")
   @Header("Cache-Control", "no-store")
   results(

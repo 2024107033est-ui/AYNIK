@@ -1,3 +1,4 @@
+import { ShareSurvey } from "../../../../components/share-survey";
 import Link from "next/link";
 import { DuplicateSurvey } from "../../../../components/duplicate-survey";
 import { SurveySharing } from "../../../../components/team-controls";
@@ -35,14 +36,19 @@ export default async function Page({
           >
             Ver resultados
           </Link>
-          {survey.status === "DRAFT" && survey.access?.canEdit && (
-            <Link
-              className="button secondary"
-              href={`/panel/encuestas/${survey.id}/editar`}
-            >
-              Editar borrador
-            </Link>
-          )}
+          {survey.status !== "CLOSED" &&
+            (survey.responseCount ?? 0) === 0 &&
+            survey.access?.canEdit &&
+            (survey.status === "DRAFT" || survey.access?.canManage) && (
+              <Link
+                className="button secondary"
+                href={`/panel/encuestas/${survey.id}/editar`}
+              >
+                {survey.status === "DRAFT"
+                  ? "Editar borrador"
+                  : "Editar encuesta"}
+              </Link>
+            )}
           {survey.status !== "DRAFT" && (
             <Link className="button secondary" href={`/encuestas/${survey.id}`}>
               Ver enlace público
@@ -64,6 +70,28 @@ export default async function Page({
           teams={teams}
         />
       )}
+      {survey.status !== "DRAFT" && <ShareSurvey id={survey.id} />}
+      <section className="card survey-settings-summary">
+        <h2>Configuración de participación</h2>
+        <p>
+          {survey.participationMode === "PUBLIC"
+            ? "Pública · Sin cuenta"
+            : "Requiere iniciar sesión"}{" "}
+          · {survey.responseCount ?? 0} respuestas
+          {survey.maxResponses ? ` de ${survey.maxResponses}` : ""}
+        </p>
+        <p>
+          {survey.closesAt
+            ? `Cierre: ${new Date(survey.closesAt).toLocaleString("es-PE", { timeZone: "America/Lima" })} (Lima)`
+            : "Sin fecha de cierre"}
+        </p>
+        {(survey.responseCount ?? 0) > 0 && (
+          <p className="field-help">
+            Las preguntas están bloqueadas para conservar la integridad de las
+            respuestas. Puedes duplicar la encuesta.
+          </p>
+        )}
+      </section>
       <div className="section-heading">
         <h2>Vista de tu encuesta</h2>
         <span>{survey.questions.length} preguntas</span>
@@ -73,8 +101,9 @@ export default async function Page({
         <DuplicateSurvey id={survey.id} version={survey.version} />
       )}
       <p className="notice">
-        Comparte el enlace público para recibir respuestas de otras cuentas. El
-        creador y el equipo asignado pueden consultar los resultados.
+        Comparte el enlace público para recibir respuestas según el acceso
+        configurado. El creador y el equipo asignado pueden consultar los
+        resultados.
       </p>
     </>
   );

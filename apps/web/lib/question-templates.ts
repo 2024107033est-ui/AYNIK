@@ -11,6 +11,60 @@ export interface QuestionTemplate {
 }
 export const questionTemplates: QuestionTemplate[] = [
   {
+    id: "short",
+    label: "Texto corto",
+    icon: "Aa",
+    description: "Respuestas breves de hasta 300 caracteres.",
+    example: "¿Qué palabra describe tu experiencia?",
+    type: "SHORT_TEXT",
+    options: [],
+  },
+  {
+    id: "number",
+    label: "Número",
+    icon: "#",
+    description: "Cantidades y valores numéricos.",
+    example: "¿Cuántas veces participaste este mes?",
+    type: "NUMBER",
+    options: [],
+  },
+  {
+    id: "date",
+    label: "Fecha",
+    icon: "▦",
+    description: "Elige un día del calendario.",
+    example: "¿Qué fecha prefieres?",
+    type: "DATE",
+    options: [],
+  },
+  {
+    id: "rating",
+    label: "Estrellas",
+    icon: "★",
+    description: "Valoraciones de 1 a 5 estrellas.",
+    example: "¿Cómo valorarías la atención?",
+    type: "RATING",
+    options: ["1", "2", "3", "4", "5"],
+  },
+  {
+    id: "nps",
+    label: "Recomendación (0–10)",
+    icon: "0–10",
+    description: "Mide la probabilidad de recomendar.",
+    example: "¿Qué tan probable es que nos recomiendes?",
+    type: "NPS",
+    options: Array.from({ length: 11 }, (_, i) => String(i)),
+  },
+  {
+    id: "satisfaction-numeric",
+    label: "Satisfacción (1–5)",
+    icon: "1–5",
+    description: "Escala con promedio automático.",
+    example: "¿Qué tan satisfecho estás con la experiencia?",
+    type: "SATISFACTION",
+    options: ["1", "2", "3", "4", "5"],
+  },
+  {
     id: "text",
     label: "Texto libre",
     icon: "Aa",
@@ -92,6 +146,30 @@ export const questionGuidance: Record<
   QuestionType,
   { description: string; example: string }
 > = {
+  SHORT_TEXT: {
+    description: "Para una respuesta breve, hasta 300 caracteres.",
+    example: "¿Qué palabra describe tu experiencia?",
+  },
+  NUMBER: {
+    description: "Para cantidades; admite decimales.",
+    example: "¿Cuántas veces participaste este mes?",
+  },
+  DATE: {
+    description: "Para elegir una fecha del calendario.",
+    example: "¿Qué fecha prefieres?",
+  },
+  RATING: {
+    description: "Valoración de 1 a 5 estrellas.",
+    example: "¿Cómo valorarías la atención?",
+  },
+  NPS: {
+    description: "De 0 (nada probable) a 10 (muy probable).",
+    example: "¿Qué tan probable es que nos recomiendes?",
+  },
+  SATISFACTION: {
+    description: "De 1 (muy insatisfecho) a 5 (muy satisfecho).",
+    example: "¿Qué tan satisfecho estás?",
+  },
   TEXT: {
     description: "Recomendado para recoger ideas y explicar motivos.",
     example: "¿Qué podríamos mejorar?",

@@ -45,7 +45,7 @@ export function SurveyActions({ survey }: { survey: Survey }) {
         >
           <p>
             {publish
-              ? "Al publicar, tu encuesta aparecerá en Explorar y su contenido dejará de ser editable."
+              ? "Al publicar, tu encuesta aparecerá en Explorar. Las preguntas quedarán bloqueadas al recibir la primera respuesta."
               : "Al cerrar, la encuesta dejará de aparecer en Explorar. No podrás volver a publicarla."}
           </p>
           <div className="actions">

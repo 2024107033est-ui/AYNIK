@@ -20,6 +20,8 @@ const questionSelect = {
   required: true,
   options: true,
   position: true,
+  minSelections: true,
+  maxSelections: true,
 } as const;
 const summarySelect = {
   id: true,
@@ -27,6 +29,9 @@ const summarySelect = {
   description: true,
   status: true,
   version: true,
+  participationMode: true,
+  closesAt: true,
+  maxResponses: true,
   createdAt: true,
   updatedAt: true,
   _count: { select: { questions: true } },
@@ -37,6 +42,9 @@ const detailSelect = {
   description: true,
   status: true,
   version: true,
+  participationMode: true,
+  closesAt: true,
+  maxResponses: true,
   createdAt: true,
   updatedAt: true,
   questions: { orderBy: { position: "asc" as const }, select: questionSelect },
@@ -48,7 +56,14 @@ export class SurveyService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(TeamService) private readonly teams: TeamService,
   ) {}
+  private async expire() {
+    await this.prisma.survey.updateMany({
+      where: { status: "PUBLISHED", closesAt: { lte: new Date() } },
+      data: { status: "CLOSED", version: { increment: 1 } },
+    });
+  }
   private async list(where: Prisma.SurveyWhereInput, page: number) {
+    await this.expire();
     const [surveys, total] = await this.prisma.$transaction([
       this.prisma.survey.findMany({
         where,
@@ -90,18 +105,30 @@ export class SurveyService {
   }
 
   async publicDetail(id: string) {
+    await this.expire();
     const survey = await this.prisma.survey.findFirst({
       where: { id, status: { in: ["PUBLISHED", "CLOSED"] } },
       select: detailSelect,
     });
     if (!survey) throw new NotFoundException("Encuesta no disponible.");
-    return { survey };
+    return {
+      survey: {
+        ...survey,
+        acceptingResponses:
+          survey.status === "PUBLISHED" &&
+          (!survey.closesAt || survey.closesAt > new Date()) &&
+          (!survey.maxResponses ||
+            (await this.prisma.response.count({ where: { surveyId: id } })) <
+              survey.maxResponses),
+      },
+    };
   }
   async owned(
     id: string,
     ownerId: string,
     db: Prisma.TransactionClient = this.prisma,
   ) {
+    if (db === this.prisma) await this.expire();
     const survey = await db.survey.findFirst({
       where: { id, ...accessible(ownerId) },
       select: {
@@ -120,6 +147,7 @@ export class SurveyService {
     const { ownerId: creator, team, ...safe } = survey;
     return {
       ...safe,
+      responseCount: await db.response.count({ where: { surveyId: id } }),
       access: {
         canManage: creator === ownerId,
         canEdit:
@@ -185,14 +213,26 @@ export class SurveyService {
           ownerId: userId,
           title: `Copia de ${source.title}`.slice(0, 200),
           description: source.description,
+          participationMode: source.participationMode,
+          maxResponses: source.maxResponses,
           questions: {
             create: source.questions.map(
-              ({ title, type, required, options, position }) => ({
+              ({
                 title,
                 type,
                 required,
                 options,
                 position,
+                minSelections,
+                maxSelections,
+              }) => ({
+                title,
+                type,
+                required,
+                options,
+                position,
+                minSelections,
+                maxSelections,
               }),
             ),
           },
@@ -203,11 +243,16 @@ export class SurveyService {
     });
   }
   async create(ownerId: string, input: SurveyInput) {
+    if (input.closesAt && new Date(input.closesAt) <= new Date())
+      throw new BadRequestException("El cierre debe estar en el futuro.");
     const survey = await this.prisma.survey.create({
       data: {
         ownerId,
         title: input.title,
         description: input.description,
+        participationMode: input.participationMode,
+        closesAt: input.closesAt,
+        maxResponses: input.maxResponses,
         questions: {
           create: input.questions.map((question, position) => ({
             ...question,
@@ -223,15 +268,32 @@ export class SurveyService {
     return this.prisma.$transaction(async (db) => {
       await this.lock(id, db);
       const access = await this.owned(id, ownerId, db);
+      if (access.status !== "DRAFT" && !access.access.canManage)
+        throw new ForbiddenException(
+          "Solo el creador puede editar una encuesta publicada sin respuestas.",
+        );
       if (!access.access.canEdit)
         throw new ForbiddenException(
           "Tu rol permite consultar, pero no editar.",
         );
+      if (access.status === "CLOSED" || access.responseCount > 0)
+        throw new ConflictException(
+          "Las preguntas están bloqueadas porque la encuesta está cerrada o ya recibió respuestas. Duplícala para crear otra versión.",
+        );
+      if (access.status === "PUBLISHED" && !input.questions.length)
+        throw new BadRequestException(
+          "Una encuesta publicada necesita preguntas.",
+        );
+      if (input.closesAt && new Date(input.closesAt) <= new Date())
+        throw new BadRequestException("El cierre debe estar en el futuro.");
       const changed = await db.survey.updateMany({
-        where: { id, status: "DRAFT", version: input.version },
+        where: { id, status: access.status, version: input.version },
         data: {
           title: input.title,
           description: input.description,
+          participationMode: input.participationMode,
+          closesAt: input.closesAt,
+          maxResponses: input.maxResponses,
           version: { increment: 1 },
         },
       });
@@ -273,6 +335,14 @@ export class SurveyService {
           next === "PUBLISHED"
             ? "Solo se pueden publicar borradores."
             : "Solo se pueden cerrar encuestas publicadas.",
+        );
+      if (
+        next === "PUBLISHED" &&
+        survey.closesAt &&
+        survey.closesAt <= new Date()
+      )
+        throw new BadRequestException(
+          "Actualiza la fecha de cierre antes de publicar.",
         );
       if (next === "PUBLISHED" && !survey.questions.length)
         throw new BadRequestException(

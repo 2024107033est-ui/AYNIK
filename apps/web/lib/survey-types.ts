@@ -1,5 +1,14 @@
 export type SurveyStatus = "DRAFT" | "PUBLISHED" | "CLOSED";
-export type QuestionType = "TEXT" | "SINGLE_CHOICE" | "MULTIPLE_CHOICE";
+export type QuestionType =
+  | "TEXT"
+  | "SHORT_TEXT"
+  | "NUMBER"
+  | "DATE"
+  | "RATING"
+  | "NPS"
+  | "SATISFACTION"
+  | "SINGLE_CHOICE"
+  | "MULTIPLE_CHOICE";
 export interface Question {
   id?: string;
   title: string;
@@ -7,8 +16,15 @@ export interface Question {
   required: boolean;
   options: string[];
   position?: number;
+  minSelections?: number | null;
+  maxSelections?: number | null;
 }
 export interface Survey {
+  participationMode?: "ACCOUNT" | "PUBLIC";
+  closesAt?: string | null;
+  maxResponses?: number | null;
+  responseCount?: number;
+  acceptingResponses?: boolean;
   teamId?: string | null;
   access?: { canManage: boolean; canEdit: boolean };
   id: string;
@@ -35,7 +51,13 @@ export const statusLabels: Record<SurveyStatus, string> = {
   CLOSED: "Cerrada",
 };
 export const questionLabels: Record<QuestionType, string> = {
-  TEXT: "Respuesta de texto",
+  TEXT: "Texto largo",
+  SHORT_TEXT: "Texto corto",
+  NUMBER: "Número",
+  DATE: "Fecha",
+  RATING: "Estrellas",
+  NPS: "Recomendación (0–10)",
+  SATISFACTION: "Satisfacción (1–5)",
   SINGLE_CHOICE: "Opción única",
   MULTIPLE_CHOICE: "Selección múltiple",
 };
@@ -45,3 +67,12 @@ export function readPage(value: string | string[] | undefined): number {
     ? number
     : 1;
 }
+
+export const isTextQuestion = (type: QuestionType) =>
+  ["TEXT", "SHORT_TEXT", "NUMBER", "DATE"].includes(type);
+export const scaleOptions = (type: QuestionType): string[] =>
+  type === "NPS"
+    ? Array.from({ length: 11 }, (_, i) => String(i))
+    : ["RATING", "SATISFACTION"].includes(type)
+      ? ["1", "2", "3", "4", "5"]
+      : [];

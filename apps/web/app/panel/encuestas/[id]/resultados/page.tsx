@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { surveyRequest } from "../../../../../lib/surveys";
-import { readPage, type QuestionType } from "../../../../../lib/survey-types";
+import {
+  readPage,
+  isTextQuestion,
+  type QuestionType,
+} from "../../../../../lib/survey-types";
 interface Results {
   survey: { id: string; title: string; status: string };
   total: number;
@@ -10,6 +14,8 @@ interface Results {
     id: string;
     title: string;
     type: QuestionType;
+    average: number | null;
+    nps: number | null;
     answered: number;
     skipped: number;
     texts: string[];
@@ -52,6 +58,18 @@ export default async function Page({
         <a className="button secondary" href={`/api/surveys/${id}/export`}>
           Descargar resumen CSV
         </a>
+        <a
+          className="button secondary"
+          href={`/api/surveys/${id}/export?format=xlsx`}
+        >
+          Descargar Excel
+        </a>
+        <a
+          className="button secondary"
+          href={`/api/surveys/${id}/export?format=pdf`}
+        >
+          Descargar informe PDF
+        </a>
         <span className="export-note">
           Incluye recuentos y porcentajes. No incluye textos ni datos
           personales.
@@ -71,7 +89,26 @@ export default async function Page({
               omisiones
             </span>
             <h2>{q.title}</h2>
-            {q.type === "TEXT" ? (
+            {q.average !== null && (
+              <div className="result-metrics">
+                <div>
+                  <span>Promedio</span>
+                  <strong>
+                    {q.average} / {q.type === "NPS" ? 10 : 5}
+                  </strong>
+                </div>
+                {q.nps !== null && (
+                  <div>
+                    <span>Índice de recomendación (NPS)</span>
+                    <strong>{q.nps}</strong>
+                    <small>
+                      De −100 a 100 · Promotores (9–10) menos detractores (0–6)
+                    </small>
+                  </div>
+                )}
+              </div>
+            )}
+            {isTextQuestion(q.type) ? (
               <>
                 {q.texts.length ? (
                   <ul className="text-results">

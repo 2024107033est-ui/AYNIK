@@ -28,7 +28,8 @@ export default async function Page({
         {survey.description && (
           <p className="survey-description">{survey.description}</p>
         )}
-        {survey.status === "CLOSED" && (
+        {(survey.status === "CLOSED" ||
+          survey.acceptingResponses === false) && (
           <p className="notice">
             Esta encuesta está cerrada. Puedes consultar sus preguntas.
           </p>
@@ -51,18 +52,21 @@ export default async function Page({
             </p>
           </section>
         )}
-        {!account && survey.status === "PUBLISHED" && (
-          <p className="notice">
-            <Link href="/ingresar">Ingresa</Link> o{" "}
-            <Link href="/registrarse">crea una cuenta</Link> para responder.
-            Solo se admite una participación por cuenta.
-          </p>
-        )}
+        {!account &&
+          survey.participationMode !== "PUBLIC" &&
+          survey.status === "PUBLISHED" && (
+            <p className="notice">
+              <Link href="/ingresar">Ingresa</Link> o{" "}
+              <Link href="/registrarse">crea una cuenta</Link> para responder.
+              Solo se admite una participación por cuenta.
+            </p>
+          )}
       </section>
-      {account &&
+      {(account || survey.participationMode === "PUBLIC") &&
       !participation?.isOwner &&
       !participation?.submitted &&
-      survey.status === "PUBLISHED" ? (
+      survey.status === "PUBLISHED" &&
+      survey.acceptingResponses !== false ? (
         <ResponseForm survey={survey} />
       ) : (
         <SurveyPreview survey={survey} />

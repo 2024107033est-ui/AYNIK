@@ -5,7 +5,9 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from "@nestjs/common";
+import { createHash } from "node:crypto";
 import { Prisma, SurveyStatus } from "@prisma/client";
 import { PrismaService } from "../prisma.service";
 import { SurveyService } from "../surveys/survey.service";
@@ -33,13 +35,25 @@ export class ResponseService {
       isOwner: survey.ownerId === respondentId,
     };
   }
-  async submit(id: string, respondentId: string, input: ResponseInput) {
+  async submit(
+    id: string,
+    respondentId: string | null,
+    input: ResponseInput,
+    guestToken?: string,
+  ) {
     try {
       return await this.prisma.$transaction(async (db) => {
         // Lifecycle updates lock this same row, so closing and submitting have a defined order.
         const rows = await db.$queryRaw<
-          Array<{ id: string; status: SurveyStatus; ownerId: string | null }>
-        >`SELECT "id", "status", "ownerId" FROM "Survey" WHERE "id" = ${id}::uuid FOR UPDATE`;
+          Array<{
+            id: string;
+            status: SurveyStatus;
+            ownerId: string | null;
+            participationMode: string;
+            closesAt: Date | null;
+            maxResponses: number | null;
+          }>
+        >`SELECT "id", "status", "ownerId", "participationMode", "closesAt", "maxResponses" FROM "Survey" WHERE "id" = ${id}::uuid FOR UPDATE`;
         const survey = rows[0];
         if (!survey || survey.status === "DRAFT")
           throw new NotFoundException("Encuesta no disponible.");
@@ -47,7 +61,25 @@ export class ResponseService {
           throw new ConflictException(
             "La encuesta está cerrada y no admite respuestas.",
           );
-        if (survey.ownerId === respondentId)
+        if (
+          !respondentId &&
+          (survey.participationMode !== "PUBLIC" ||
+            !guestToken ||
+            !/^[a-f0-9]{64}$/.test(guestToken))
+        )
+          throw new UnauthorizedException(
+            "Ingresa para responder esta encuesta.",
+          );
+        if (
+          (survey.closesAt && survey.closesAt <= new Date()) ||
+          (survey.maxResponses &&
+            (await db.response.count({ where: { surveyId: id } })) >=
+              survey.maxResponses)
+        )
+          throw new ConflictException(
+            "La encuesta alcanzó su fecha de cierre o el límite de respuestas.",
+          );
+        if (respondentId && survey.ownerId === respondentId)
           throw new ForbiddenException(
             "El creador no puede responder su propia encuesta.",
           );
@@ -77,7 +109,9 @@ export class ResponseService {
           const answer = byId.get(question.id);
           const text = answer?.text ?? "";
           const choices = answer?.choices ?? [];
-          if (question.type === "TEXT") {
+          if (
+            ["TEXT", "SHORT_TEXT", "NUMBER", "DATE"].includes(question.type)
+          ) {
             if (choices.length)
               throw new BadRequestException(
                 "Una pregunta de texto no admite opciones.",
@@ -86,6 +120,28 @@ export class ResponseService {
               throw new BadRequestException(
                 "Completa todas las preguntas obligatorias.",
               );
+            if (text && question.type === "SHORT_TEXT" && text.length > 300)
+              throw new BadRequestException(
+                "El texto corto admite hasta 300 caracteres.",
+              );
+            if (
+              text &&
+              question.type === "NUMBER" &&
+              (!/^-?\d+(\.\d+)?$/.test(text) ||
+                !Number.isFinite(Number(text)) ||
+                Math.abs(Number(text)) > 1e12)
+            )
+              throw new BadRequestException(
+                "Escribe un número válido entre -1 billón y 1 billón.",
+              );
+            if (
+              text &&
+              question.type === "DATE" &&
+              (!/^\d{4}-\d{2}-\d{2}$/.test(text) ||
+                !Number.isFinite(Date.parse(text)) ||
+                new Date(text).toISOString().slice(0, 10) !== text)
+            )
+              throw new BadRequestException("Escribe una fecha válida.");
             if (text)
               answers.push({ questionId: question.id, text, choices: [] });
           } else {
@@ -93,7 +149,12 @@ export class ResponseService {
               text ||
               new Set(choices).size !== choices.length ||
               choices.some((choice) => !question.options.includes(choice)) ||
-              (question.type === "SINGLE_CHOICE" && choices.length > 1)
+              (question.type !== "MULTIPLE_CHOICE" && choices.length > 1) ||
+              (choices.length > 0 &&
+                question.type === "MULTIPLE_CHOICE" &&
+                (choices.length < (question.minSelections ?? 1) ||
+                  choices.length >
+                    (question.maxSelections ?? question.options.length)))
             )
               throw new BadRequestException(
                 "Selecciona únicamente opciones válidas para cada pregunta.",
@@ -107,9 +168,27 @@ export class ResponseService {
           }
         }
         const response = await db.response.create({
-          data: { surveyId: id, respondentId, answers: { create: answers } },
+          data: {
+            surveyId: id,
+            respondentId,
+            guestHash: respondentId
+              ? null
+              : createHash("sha256")
+                  .update(`${id}:${guestToken}`)
+                  .digest("hex"),
+            answers: { create: answers },
+          },
           select: { submittedAt: true },
         });
+        if (
+          survey.maxResponses &&
+          (await db.response.count({ where: { surveyId: id } })) >=
+            survey.maxResponses
+        )
+          await db.survey.update({
+            where: { id },
+            data: { status: "CLOSED", version: { increment: 1 } },
+          });
         return { submitted: true, submittedAt: response.submittedAt };
       });
     } catch (error) {
@@ -118,7 +197,7 @@ export class ResponseService {
         error.code === "P2002"
       )
         throw new ConflictException(
-          "Ya respondiste esta encuesta. Solo se admite una respuesta por cuenta.",
+          "Ya respondiste esta encuesta. Solo se admite una respuesta por cuenta o navegador.",
         );
       throw error;
     }
@@ -141,25 +220,59 @@ export class ResponseService {
             const count =
               answered.find((item) => item.questionId === question.id)?._count
                 ._all ?? 0;
-            const texts =
-              question.type === "TEXT"
-                ? await db.answer.findMany({
-                    where: {
-                      questionId: question.id,
-                      response: { surveyId: id },
-                      text: { not: null },
-                    },
-                    select: { text: true },
-                    orderBy: [
-                      { response: { submittedAt: "desc" } },
-                      { id: "desc" },
-                    ],
-                    skip: (page - 1) * 10,
-                    take: 10,
-                  })
-                : [];
+            const texts = ["TEXT", "SHORT_TEXT", "NUMBER", "DATE"].includes(
+              question.type,
+            )
+              ? await db.answer.findMany({
+                  where: {
+                    questionId: question.id,
+                    response: { surveyId: id },
+                    text: { not: null },
+                  },
+                  select: { text: true },
+                  orderBy: [
+                    { response: { submittedAt: "desc" } },
+                    { id: "desc" },
+                  ],
+                  skip: (page - 1) * 10,
+                  take: 10,
+                })
+              : [];
             return {
               ...question,
+              average:
+                ["RATING", "NPS", "SATISFACTION"].includes(question.type) &&
+                count
+                  ? Math.round(
+                      (choices
+                        .filter((c) => c.questionId === question.id)
+                        .reduce(
+                          (sum, c) => sum + Number(c.choice) * c.count,
+                          0,
+                        ) /
+                        count) *
+                        100,
+                    ) / 100
+                  : null,
+              nps:
+                question.type === "NPS" && count
+                  ? Math.round(
+                      (choices
+                        .filter((c) => c.questionId === question.id)
+                        .reduce(
+                          (sum, c) =>
+                            sum +
+                            (Number(c.choice) >= 9
+                              ? c.count
+                              : Number(c.choice) <= 6
+                                ? -c.count
+                                : 0),
+                          0,
+                        ) /
+                        count) *
+                        100,
+                    )
+                  : null,
               answered: count,
               skipped: total - count,
               texts: texts.map((item) => item.text),
@@ -183,7 +296,9 @@ export class ResponseService {
         const pages = Math.max(
           1,
           ...questions
-            .filter((q) => q.type === "TEXT")
+            .filter((q) =>
+              ["TEXT", "SHORT_TEXT", "NUMBER", "DATE"].includes(q.type),
+            )
             .map((q) => Math.ceil(q.answered / 10)),
         );
         return {

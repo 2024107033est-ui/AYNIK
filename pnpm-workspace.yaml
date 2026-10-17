@@ -12,3 +12,6 @@ allowBuilds:
 # CVE-2026-40345: Prisma uses deepmerge on configuration records.
 overrides:
   "@prisma/config>deepmerge-ts": 8.0.2
+
+  # ExcelJS uses only the compatible v4 API; patched CommonJS release.
+  "exceljs>uuid": 11.1.1

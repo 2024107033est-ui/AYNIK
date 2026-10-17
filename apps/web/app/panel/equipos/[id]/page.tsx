@@ -35,6 +35,33 @@ export default async function Page({
           borradores. El creador de cada encuesta decide cuándo publicarla.
         </p>
       </section>
+      <details className="card role-guide">
+        <summary>Permisos del equipo</summary>
+        <dl>
+          <dt>
+            <strong>Propietario del equipo</strong>
+          </dt>
+          <dd>
+            Administra miembros e invitaciones y edita los borradores
+            compartidos.
+          </dd>
+          <dt>
+            <strong>Editor</strong>
+          </dt>
+          <dd>Edita borradores y consulta resultados y exportaciones.</dd>
+          <dt>
+            <strong>Lector</strong>
+          </dt>
+          <dd>
+            Consulta las encuestas compartidas, resultados y exportaciones.
+          </dd>
+        </dl>
+        <p>
+          Solo el creador de cada encuesta puede publicarla, cerrarla,
+          duplicarla o cambiar el equipo con el que se comparte. Revocar una
+          invitación no elimina a los miembros que ya la aceptaron.
+        </p>
+      </details>
       <TeamControls team={team} userId={account.id} />
       <section>
         <h2>Encuestas compartidas</h2>

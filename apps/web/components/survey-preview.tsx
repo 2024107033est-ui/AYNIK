@@ -1,52 +1,57 @@
-import { matchingTemplate } from "../lib/question-templates";
+"use client";
+import { useState } from "react";
 import type { Survey } from "../lib/survey-types";
-import { questionLabels } from "../lib/survey-types";
-
+import { ResponseForm } from "./response-form";
 export function SurveyPreview({ survey }: { survey: Survey }) {
+  const [mobile, setMobile] = useState(false);
+  const demo = {
+    ...survey,
+    questions: survey.questions.map((q, i) => ({
+      ...q,
+      id: q.id ?? `preview-${i}`,
+    })),
+  };
   return (
-    <div className="survey-preview">
-      {survey.questions.map((question, index) => (
-        <section className="card preview-question" key={question.id ?? index}>
-          <div className="question-caption">
-            <span>Pregunta {index + 1}</span>
-            <span>
-              {matchingTemplate(question)?.label ??
-                questionLabels[question.type]}
-              {question.required ? " · Obligatoria" : " · Opcional"}
-            </span>
-          </div>
-          <h2>{question.title}</h2>
-          {question.type === "TEXT" ? (
-            <div className="preview-placeholder">
-              Espacio para una respuesta de texto
-            </div>
-          ) : (
-            <ul className="preview-options">
-              {question.options.map((option) => (
-                <li key={option}>
-                  <span
-                    className={
-                      question.type === "MULTIPLE_CHOICE"
-                        ? "option-square"
-                        : "option-circle"
-                    }
-                    aria-hidden="true"
-                  />
-                  {option}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ))}
-      {!survey.questions.length && (
-        <div className="card empty-state">
-          <p>
-            Este borrador todavía no tiene preguntas. Edita la encuesta para
-            añadirlas.
+    <section className="preview-workspace">
+      <div className="preview-toolbar">
+        <div>
+          <strong>Vista previa interactiva</strong>
+          <p className="field-help">
+            Prueba las preguntas sin registrar respuestas.
           </p>
         </div>
-      )}
-    </div>
+        <div className="actions">
+          <button
+            type="button"
+            className="button secondary"
+            aria-pressed={!mobile}
+            onClick={() => setMobile(false)}
+          >
+            Computadora
+          </button>
+          <button
+            type="button"
+            className="button secondary"
+            aria-pressed={mobile}
+            onClick={() => setMobile(true)}
+          >
+            Celular
+          </button>
+        </div>
+      </div>
+      <div className={mobile ? "preview-device mobile" : "preview-device"}>
+        {survey.questions.length ? (
+          <ResponseForm
+            key={JSON.stringify(survey.questions)}
+            survey={demo}
+            preview
+          />
+        ) : (
+          <p className="card empty-state">
+            Añade preguntas para probar tu encuesta.
+          </p>
+        )}
+      </div>
+    </section>
   );
 }

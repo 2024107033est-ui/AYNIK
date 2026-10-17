@@ -14,6 +14,9 @@ model Survey {
   updatedAt DateTime @updatedAt
   ownerId String? @db.Uuid
   owner User? @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  participationMode String @default("ACCOUNT") @db.VarChar(10)
+  closesAt DateTime?
+  maxResponses Int?
   version Int @default(1)
   questions Question[]
   responses Response[]
@@ -63,12 +66,20 @@ model Question {
   type QuestionType
   required Boolean @default(true)
   options String[] @default([])
+  minSelections Int?
+  maxSelections Int?
   position Int
   answers Answer[]
   @@unique([surveyId, position])
 }
 
 enum QuestionType {
+  SHORT_TEXT
+  NUMBER
+  DATE
+  RATING
+  NPS
+  SATISFACTION
   TEXT
   SINGLE_CHOICE
   MULTIPLE_CHOICE
@@ -78,11 +89,13 @@ model Response {
   id String @id @default(uuid()) @db.Uuid
   surveyId String @db.Uuid
   survey Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
-  respondentId String @db.Uuid
-  respondent User @relation(fields: [respondentId], references: [id], onDelete: Restrict)
+  guestHash String? @db.Char(64)
+  respondentId String? @db.Uuid
+  respondent User? @relation(fields: [respondentId], references: [id], onDelete: Restrict)
   submittedAt DateTime @default(now())
   answers Answer[]
   @@unique([surveyId, respondentId])
+  @@unique([surveyId, guestHash])
   @@index([surveyId, submittedAt])
 }
 

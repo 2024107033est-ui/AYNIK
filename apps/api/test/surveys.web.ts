@@ -172,7 +172,7 @@ test("frontend HTTP: private draft, editor, publication and closed shared page",
       },
     );
     await t.test(
-      "publishing exposes the shared view and prevents further edits",
+      "publishing exposes the shared view and permits edits before responses",
       async () => {
         const response = await change(
           `/${id}/publish`,
@@ -192,7 +192,7 @@ test("frontend HTTP: private draft, editor, publication and closed shared page",
         assert.ok((await catalog.text()).includes(title));
         assert.equal(
           (await page(`/panel/encuestas/${id}/editar`, owner.cookie)).status,
-          307,
+          200,
         );
         assert.equal(
           (
@@ -203,7 +203,7 @@ test("frontend HTTP: private draft, editor, publication and closed shared page",
               owner.cookie,
             )
           ).status,
-          409,
+          400,
         );
       },
     );

@@ -81,3 +81,7 @@ Reutilización: [duplicar encuestas como borradores privados](docs/MEJORAS-REUTI
 ## Escritorio conectado
 
 Cliente Windows: `pnpm desktop:start`. Para generar el instalador: `pnpm desktop:dist`. Consulta [la guía de escritorio](docs/ESCRITORIO.md). Necesita el servidor web activo; el despliegue remoto y la firma del instalador están pendientes.
+
+## Ampliación de la versión web
+
+Consulta [la etapa web 1–10](docs/WEB-ETAPA-1-10.md) para conocer tipos de preguntas, participación pública, límites de recepción, vista previa interactiva, QR y exportaciones Excel/PDF. La versión de escritorio queda en pausa; la identidad definitiva sigue pendiente.

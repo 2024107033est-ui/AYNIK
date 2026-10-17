@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { apiFetch } from "../../../../lib/auth";
@@ -26,7 +27,22 @@ async function forward(
           ));
   if (!valid) return failure("Ruta no encontrada.", 404);
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!token) return failure("Ingresa para continuar.", 401);
+  const guest = !token && parts.length === 2 && parts[1] === "responses";
+  if (!token && !guest) return failure("Ingresa para continuar.", 401);
+  const cookieName = `aynik-guest-${parts[0]}`;
+  const priorGuest = (await cookies()).get(cookieName)?.value;
+  const guestToken =
+    priorGuest && /^[a-f0-9]{64}$/.test(priorGuest)
+      ? priorGuest
+      : randomBytes(32).toString("hex");
+  if (guest)
+    (await cookies()).set(cookieName, guestToken, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.SESSION_COOKIE_SECURE !== "false",
+      path: `/api/surveys/${parts[0]}`,
+      maxAge: 31536000,
+    });
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return failure("Formato no permitido.", 415);
   try {
@@ -40,11 +56,13 @@ async function forward(
       return failure("Revisa los datos de la encuesta.", 400);
     }
     const response = await apiFetch(
-      `/surveys${parts.length ? "/" + parts.join("/") : ""}`,
+      `/surveys${guest ? "/public" : ""}${parts.length ? "/" + parts.join("/") : ""}`,
       {
         method: request.method,
         headers: {
-          Authorization: `Bearer ${token}`,
+          ...(token
+            ? { Authorization: `Bearer ${token}` }
+            : { "x-guest-token": guestToken }),
           "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
@@ -76,7 +94,7 @@ export const POST = forward;
 export const PUT = forward;
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ path?: string[] }> },
 ) {
   const parts = (await context.params).path ?? [];
@@ -84,8 +102,16 @@ export async function GET(
     return failure("Ruta no encontrada.", 404);
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return failure("Ingresa para continuar.", 401);
+  const format = new URL(request.url).searchParams.get("format") ?? "csv";
+  if (!["csv", "xlsx", "pdf"].includes(format))
+    return failure("Formato no disponible.", 400);
+  const mime: Record<string, string> = {
+    csv: "text/csv; charset=utf-8",
+    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    pdf: "application/pdf",
+  };
   try {
-    const upstream = await apiFetch(`/surveys/${parts[0]}/results.csv`, {
+    const upstream = await apiFetch(`/surveys/${parts[0]}/results.${format}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!upstream.ok)
@@ -95,8 +121,8 @@ export async function GET(
       );
     return new Response(await upstream.arrayBuffer(), {
       headers: {
-        "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="aynik-${parts[0]}.csv"`,
+        "Content-Type": mime[format],
+        "Content-Disposition": `attachment; filename="aynik-${parts[0]}.${format}"`,
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
       },

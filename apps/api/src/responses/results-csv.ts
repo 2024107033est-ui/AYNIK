@@ -26,7 +26,7 @@ export function summaryCsv(data: {
     ],
   ];
   for (const q of data.questions) {
-    if (q.type === "TEXT")
+    if (!q.options.length)
       rows.push([
         q.title,
         q.type,

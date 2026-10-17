@@ -228,13 +228,13 @@ test("PostgreSQL: survey ownership, question integrity, concurrency and lifecycl
       },
     );
     await t.test(
-      "published content is immutable and cannot be published twice",
+      "published surveys cannot be emptied or published twice",
       async () => {
         await request(server)
           .put(`/api/surveys/${id}`)
           .set("Authorization", bearer)
           .send({ title, questions: [], version })
-          .expect(409);
+          .expect(400);
         await request(server)
           .post(`/api/surveys/${id}/publish`)
           .set("Authorization", bearer)
