@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isNavigationActive } from "../lib/navigation";
 export function NavigationLink({
   href,
   children,
@@ -15,17 +16,7 @@ export function NavigationLink({
     <Link
       href={href}
       className={className}
-      aria-current={
-        path === href ||
-        ((href === "/encuestas" ||
-          href === "/ejemplos" ||
-          href === "/panel/recompensas" ||
-          href === "/panel/cuenta") &&
-          path.startsWith(`${href}/`)) ||
-        (href === "/panel" && path.startsWith("/panel/encuestas"))
-          ? "page"
-          : undefined
-      }
+      aria-current={isNavigationActive(path, href) ? "page" : undefined}
     >
       {children}
     </Link>

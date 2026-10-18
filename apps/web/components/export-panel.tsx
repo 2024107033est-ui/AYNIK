@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchExportBlob } from "../lib/export-download";
 
 const formats = [
@@ -27,28 +27,39 @@ export function ExportPanel({
   const [pending, setPending] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const lock = useRef(false);
+  const activeRequest = useRef<AbortController | null>(null);
+  useEffect(() => {
+    setPending(null);
+    setMessage("");
+    setError("");
+    return () => {
+      activeRequest.current?.abort();
+      activeRequest.current = null;
+    };
+  }, [endpoint]);
 
   async function download(format: string, title: string) {
-    if (lock.current) return;
-    lock.current = true;
+    if (activeRequest.current) return;
     setPending(format);
     setError("");
     setMessage(`Preparando ${title}…`);
     const controller = new AbortController();
+    activeRequest.current = controller;
     const timeout = setTimeout(() => controller.abort(), 60000);
     try {
       const blob = await fetchExportBlob(endpoint, format, controller.signal);
+      if (activeRequest.current !== controller) return;
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `aynik-${sample ? "muestra" : "resultados"}-${format}.${format}`;
+      link.download = `aynik-${sample ? "muestra" : "resultados"}-${endpoint.split("/").at(-2)}.${format}`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
       setMessage(`${title} listo. Revisa las descargas de tu navegador.`);
     } catch (cause) {
+      if (activeRequest.current !== controller) return;
       setMessage("");
       setError(
         controller.signal.aborted
@@ -59,8 +70,10 @@ export function ExportPanel({
       );
     } finally {
       clearTimeout(timeout);
-      lock.current = false;
-      setPending(null);
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        setPending(null);
+      }
     }
   }
 
@@ -112,6 +125,21 @@ export function ExportPanel({
           </button>
         ))}
       </div>
+      {pending && (
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => {
+            activeRequest.current?.abort();
+            activeRequest.current = null;
+            setPending(null);
+            setMessage("Descarga cancelada. Puedes elegir otro formato.");
+            setError("");
+          }}
+        >
+          Cancelar descarga
+        </button>
+      )}
       <p className="export-status" role="status">
         {message}
       </p>

@@ -34,7 +34,14 @@ export function SiteNavigation({
     };
   }, [open]);
   return (
-    <div className="site-navigation" ref={root}>
+    <div
+      className="site-navigation"
+      ref={root}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+          setOpen(false);
+      }}
+    >
       <button
         ref={toggle}
         type="button"

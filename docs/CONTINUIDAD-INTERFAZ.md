@@ -17,8 +17,16 @@ Interacciones, navegación móvil, botones, descargas CSV/Excel/PDF y presentaci
 - Cinco pruebas unitarias web pasan, incluyendo archivos binarios y errores de exportación.
 - TypeScript y compilación final correctos. 33 pruebas HTTP/SMTP pasan, incluyendo permisos y descargas reales CSV/Excel/PDF. Formato completo correcto. Se reinició el servidor web con la compilación actual.
 - Servicios frontend, API/PostgreSQL y correo local responden HTTP 200.
-- Revisión visual pendiente: la política de seguridad del navegador rechazó acceder a la pestaña existente por protocolo no permitido (página de error). No evadir el bloqueo; el usuario puede abrir de nuevo http://localhost:3000/ejemplos. No afirmar que se verificó visualmente.
+- Revisión visual completada después de que el usuario volvió a cargar la web: menú a 390 px, Escape con retorno de foco, salida con Tab, enlaces a resultados y panel de formatos a 1280 px. CSV descargado con nombre por encuesta; Excel y PDF confirmados en la interfaz. Se restableció el tamaño del navegador. Evidencia local ignorada: backups/rewards-qa/interfaz-exportaciones.png.
 
 ## Próxima ejecución
 
-Comprobar git status y este documento. Completar únicamente verificaciones pendientes, revisión visual si está autorizada/disponible, commit/push y CI. No volver a sembrar muestras ni modificar datos. La automatización ya está activa y comprueba cuota antes de reanudar. Al completar el alcance, pausarla.
+Alcance implementado y revisión visual completada. Verificar el commit/push y CI de esta entrega; si pasan, pausar la automatización y no añadir tareas nuevas. No volver a sembrar muestras ni modificar datos.
+
+## Ajustes tras revisión de código
+
+- Descargas cancelables; se abortan al salir de la página y una petición antigua no cambia el estado de una descarga nueva. Archivos identificados por encuesta.
+- Menú móvil se cierra al salir con Tab; Mi espacio permanece seleccionado en las páginas del equipo, sin marcar varias secciones a la vez.
+- Seis pruebas web unitarias pasan. La prueba nueva cubre rutas anidadas y límites de segmentos.
+- El usuario volvió a abrir la web y se pudo realizar la revisión visual sin eludir ninguna restricción.
+- Compilación, tipos y formato correctos. 33 pruebas HTTP/SMTP pasan tras el reinicio de la versión actual. No se probaron manualmente cancelación y tiempo de espera con una conexión lenta; su control de solicitudes se revisó en código.
