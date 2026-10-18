@@ -45,11 +45,18 @@ export function SurveyActions({ survey }: { survey: Survey }) {
         >
           <p>
             {publish
-              ? "Al publicar, tu encuesta aparecerá en Explorar. Las preguntas quedarán bloqueadas al recibir la primera respuesta."
+              ? survey.reward
+                ? "Al publicar, tu encuesta aparecerá en Explorar. Las preguntas y las condiciones de recompensa quedarán bloqueadas desde ese momento."
+                : "Al publicar, tu encuesta aparecerá en Explorar. Las preguntas quedarán bloqueadas al recibir la primera respuesta."
               : "Al cerrar, la encuesta dejará de aparecer en Explorar. No podrás volver a publicarla."}
           </p>
           <div className="actions">
-            <button className="button" onClick={apply} disabled={pending}>
+            <button
+              className="button"
+              onClick={apply}
+              disabled={pending}
+              aria-busy={pending}
+            >
               {pending
                 ? "Un momento…"
                 : publish

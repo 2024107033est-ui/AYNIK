@@ -1,4 +1,4 @@
-import { NavigationLink } from "./navigation-link";
+import { SiteNavigation } from "./site-navigation";
 import { currentAccount } from "../lib/auth";
 
 export async function AccountNavigation() {
@@ -8,21 +8,5 @@ export async function AccountNavigation() {
   } catch {
     /* The panel reports service outages explicitly. */
   }
-  return (
-    <nav aria-label="Navegación principal">
-      <NavigationLink href="/encuestas">Explorar</NavigationLink>
-      <NavigationLink href="/ejemplos">Ejemplos</NavigationLink>
-      <NavigationLink href="/panel">Mi espacio</NavigationLink>
-      {account && (
-        <NavigationLink href="/panel/recompensas">Recompensas</NavigationLink>
-      )}
-      {account ? (
-        <NavigationLink href="/panel/cuenta" className="nav-account">
-          {account.name}
-        </NavigationLink>
-      ) : (
-        <NavigationLink href="/ingresar">Ingresar</NavigationLink>
-      )}
-    </nav>
-  );
+  return <SiteNavigation accountName={account?.name ?? null} />;
 }

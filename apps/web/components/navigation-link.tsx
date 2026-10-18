@@ -17,7 +17,12 @@ export function NavigationLink({
       className={className}
       aria-current={
         path === href ||
-        (href === "/encuestas" && path.startsWith("/encuestas/"))
+        ((href === "/encuestas" ||
+          href === "/ejemplos" ||
+          href === "/panel/recompensas" ||
+          href === "/panel/cuenta") &&
+          path.startsWith(`${href}/`)) ||
+        (href === "/panel" && path.startsWith("/panel/encuestas"))
           ? "page"
           : undefined
       }

@@ -88,7 +88,7 @@ test("web proxy: guest cookies, cross-origin rejection, repeat submissions and b
     const html = await results.text();
     assert.ok(html.includes("Promedio"));
     assert.ok(html.includes("Descargar Excel"));
-    assert.ok(html.includes("Descargar informe PDF"));
+    assert.ok(html.includes("Descargar PDF"));
   } finally {
     await db.survey.deleteMany({ where: { ownerId: owner.id } });
     await db.user.delete({ where: { id: owner.id } });

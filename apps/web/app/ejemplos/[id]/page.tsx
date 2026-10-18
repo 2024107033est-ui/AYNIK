@@ -1,3 +1,4 @@
+import { ExportPanel } from "../../../components/export-panel";
 import Link from "next/link";
 import { surveyRequest, publicSurvey } from "../../../lib/surveys";
 import { SurveyPreview } from "../../../components/survey-preview";
@@ -32,6 +33,10 @@ export default async function Page({
         Demostración pública con datos inventados, sin premios ni pagos reales.
       </p>
       <p>{survey.description}</p>
+      <nav className="section-links" aria-label="Secciones del ejemplo">
+        <a href="#preguntas">Probar preguntas</a>
+        <a href="#resultados">Ver resultados ↓</a>
+      </nav>
       <section className="card">
         <h2>Proceso completado</h2>
         <ol>
@@ -55,21 +60,11 @@ export default async function Page({
         </ol>
       </section>
       <CopyExample id={id} />
-      <h2>Prueba las preguntas sin guardar respuestas</h2>
+      <h2 id="preguntas">Prueba las preguntas sin guardar respuestas</h2>
       <SurveyPreview survey={survey} />
       {survey.reward && <RewardSummary reward={survey.reward} />}
-      <div className="actions">
-        {["csv", "xlsx", "pdf"].map((format) => (
-          <a
-            key={format}
-            className="button secondary"
-            href={`/api/examples/${id}/export?format=${format}`}
-          >
-            Descargar {format.toUpperCase()} de muestra
-          </a>
-        ))}
-      </div>
-      <h2>Resultados simulados · {result.total} respuestas</h2>
+      <ExportPanel endpoint={`/api/examples/${id}/export`} sample />
+      <h2 id="resultados">Resultados simulados · {result.total} respuestas</h2>
       <p>
         Las selecciones múltiples pueden sumar más de 100 %. Este conjunto
         pequeño es ilustrativo y no representa una población real.

@@ -26,6 +26,8 @@ export function ShareSurvey({ id }: { id: string }) {
         <div className="actions">
           <button
             className="button"
+            type="button"
+            disabled={!url}
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(url);
@@ -35,7 +37,9 @@ export function ShareSurvey({ id }: { id: string }) {
               }
             }}
           >
-            Copiar enlace
+            {message === "Enlace copiado."
+              ? "✓ Enlace copiado"
+              : "Copiar enlace"}
           </button>
           {qr && (
             <a

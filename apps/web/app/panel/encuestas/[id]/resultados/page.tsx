@@ -1,3 +1,4 @@
+import { ExportPanel } from "../../../../../components/export-panel";
 import Link from "next/link";
 import { surveyRequest } from "../../../../../lib/surveys";
 import {
@@ -54,27 +55,7 @@ export default async function Page({
           Los nombres y correos de participantes no se muestran.
         </p>
       </section>
-      <div className="actions">
-        <a className="button secondary" href={`/api/surveys/${id}/export`}>
-          Descargar resumen CSV
-        </a>
-        <a
-          className="button secondary"
-          href={`/api/surveys/${id}/export?format=xlsx`}
-        >
-          Descargar Excel
-        </a>
-        <a
-          className="button secondary"
-          href={`/api/surveys/${id}/export?format=pdf`}
-        >
-          Descargar informe PDF
-        </a>
-        <span className="export-note">
-          Incluye recuentos y porcentajes. No incluye textos ni datos
-          personales.
-        </span>
-      </div>
+      <ExportPanel endpoint={`/api/surveys/${id}/export`} />
       {!data.total && (
         <section className="card empty-state">
           <h2>La conversación está por comenzar</h2>
