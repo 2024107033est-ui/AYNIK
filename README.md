@@ -85,3 +85,7 @@ Cliente Windows: `pnpm desktop:start`. Para generar el instalador: `pnpm desktop
 ## Ampliación de la versión web
 
 Consulta [la etapa web 1–10](docs/WEB-ETAPA-1-10.md) para conocer tipos de preguntas, participación pública, límites de recepción, vista previa interactiva, QR y exportaciones Excel/PDF. La versión de escritorio queda en pausa; la identidad definitiva sigue pendiente.
+
+## Ejemplos públicos e incentivos
+
+Visita `/ejemplos` para cinco muestras completas con datos simulados, resultados y descargas. Para cargarlas tras las migraciones: `pnpm --filter @aynik/api examples:seed`. En la gestión de un borrador puedes añadir sorteos o pagos manuales con plazos; el seguimiento está en `/panel/recompensas`. Consulta [la guía de ejemplos y recompensas](docs/EJEMPLOS-Y-RECOMPENSAS.md) para los recorridos, condiciones y límites. No hay custodia ni pagos automáticos.

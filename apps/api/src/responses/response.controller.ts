@@ -19,12 +19,55 @@ import { pageSchema, SurveyPipe } from "../surveys/survey.schema";
 import { responseSchema, type ResponseInput } from "./response.schema";
 import { ResponseService } from "./response.service";
 import { summaryCsv } from "./results-csv";
+import { z } from "zod";
 @Controller("surveys")
 @UseGuards(ThrottlerGuard)
 export class ResponseController {
   constructor(
     @Inject(ResponseService) private readonly responses: ResponseService,
   ) {}
+  @Get("examples/:id/results")
+  @Header("Cache-Control", "no-store")
+  exampleResults(@Param("id", new ParseUUIDPipe()) id: string) {
+    return this.responses.exampleResults(id);
+  }
+  @Get("examples/:id/export")
+  @Header("Cache-Control", "no-store")
+  async exampleExport(
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Query(
+      new SurveyPipe(
+        z.strictObject({ format: z.enum(["csv", "xlsx", "pdf"]) }),
+      ),
+    )
+    query: { format: "csv" | "xlsx" | "pdf" },
+    @Res()
+    response: {
+      setHeader(name: string, value: string): void;
+      send(body: string | Buffer): unknown;
+    },
+  ) {
+    const result = await this.responses.exampleResults(id);
+    const body =
+      query.format === "csv"
+        ? summaryCsv(result)
+        : query.format === "xlsx"
+          ? await summaryExcel(result)
+          : await summaryPdf(result);
+    response.setHeader(
+      "Content-Type",
+      query.format === "csv"
+        ? "text/csv; charset=utf-8"
+        : query.format === "pdf"
+          ? "application/pdf"
+          : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    response.setHeader(
+      "Content-Disposition",
+      `attachment; filename="aynik-muestra.${query.format}"`,
+    );
+    response.send(body);
+  }
   @Post("public/:id/responses")
   guest(
     @Param("id", new ParseUUIDPipe()) id: string,

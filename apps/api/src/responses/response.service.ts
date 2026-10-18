@@ -83,6 +83,27 @@ export class ResponseService {
           throw new ForbiddenException(
             "El creador no puede responder su propia encuesta.",
           );
+        const reward = await db.rewardCampaign.findUnique({
+          where: { surveyId: id },
+        });
+        if (input.rewardConsent) {
+          if (!reward || !respondentId)
+            throw new BadRequestException(
+              "La inscripción requiere incentivo y cuenta.",
+            );
+          const user = await db.user.findUnique({
+            where: { id: respondentId },
+            select: { emailVerifiedAt: true },
+          });
+          if (!user?.emailVerifiedAt)
+            throw new ForbiddenException(
+              "Verifica tu correo en Mi cuenta antes de inscribirte al incentivo.",
+            );
+          if (reward.deliveryAt <= new Date() || reward.drawnAt)
+            throw new ConflictException(
+              "El incentivo ya no admite inscripciones.",
+            );
+        }
         const questions = await db.question.findMany({
           where: { surveyId: id },
           orderBy: { position: "asc" },
@@ -180,6 +201,21 @@ export class ResponseService {
           },
           select: { submittedAt: true },
         });
+        if (reward && input.rewardConsent && respondentId) {
+          await db.rewardEntry.create({
+            data: {
+              campaignId: reward.id,
+              userId: respondentId,
+              state: reward.kind === "FIXED" ? "SELECTED" : "WAITING",
+              events: {
+                create: {
+                  action: "ENROLL",
+                  note: "Inscripción voluntaria al enviar una respuesta válida.",
+                },
+              },
+            },
+          });
+        }
         if (
           survey.maxResponses &&
           (await db.response.count({ where: { surveyId: id } })) >=
@@ -201,6 +237,14 @@ export class ResponseService {
         );
       throw error;
     }
+  }
+  async exampleResults(id: string) {
+    const survey = await this.prisma.survey.findFirst({
+      where: { id, isDemo: true, status: "CLOSED" },
+      select: { ownerId: true },
+    });
+    if (!survey?.ownerId) throw new NotFoundException("Ejemplo no encontrado.");
+    return this.results(id, survey.ownerId, 1);
   }
   async results(id: string, ownerId: string, page: number) {
     return this.prisma.$transaction(

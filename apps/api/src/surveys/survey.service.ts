@@ -1,3 +1,4 @@
+import { requireRewardGoodStanding } from "../rewards/reward.service";
 import {
   BadRequestException,
   ConflictException,
@@ -37,6 +38,8 @@ const summarySelect = {
   _count: { select: { questions: true } },
 } as const;
 const detailSelect = {
+  reward: true,
+  isDemo: true,
   id: true,
   title: true,
   description: true,
@@ -104,6 +107,25 @@ export class SurveyService {
     return this.list({ AND: [{ status: "PUBLISHED" }, this.search(q)] }, page);
   }
 
+  async examples() {
+    return this.list({ isDemo: true, status: "CLOSED" }, 1);
+  }
+  async copyExample(id: string, userId: string) {
+    const example = await this.prisma.survey.findFirst({
+      where: { id, isDemo: true, status: "CLOSED" },
+      select: detailSelect,
+    });
+    if (!example) throw new NotFoundException();
+    return this.create(userId, {
+      title: example.title.replace("[MUESTRA] ", ""),
+      description:
+        "Adapta el objetivo y la información de privacidad antes de publicar.",
+      participationMode: "PUBLIC",
+      closesAt: null,
+      maxResponses: null,
+      questions: example.questions.map(({ id: _, position: __, ...q }) => q),
+    });
+  }
   async publicDetail(id: string) {
     await this.expire();
     const survey = await this.prisma.survey.findFirst({
@@ -268,6 +290,22 @@ export class SurveyService {
     return this.prisma.$transaction(async (db) => {
       await this.lock(id, db);
       const access = await this.owned(id, ownerId, db);
+      if (
+        access.reward &&
+        (access.status !== "DRAFT" ||
+          input.participationMode !== "ACCOUNT" ||
+          !input.maxResponses ||
+          input.maxResponses > 10000 ||
+          !input.closesAt ||
+          new Date(input.closesAt) >= access.reward.deliveryAt ||
+          (access.reward.drawAt &&
+            new Date(input.closesAt) > access.reward.drawAt) ||
+          (access.reward.kind === "FIXED" &&
+            (!input.maxResponses || input.maxResponses > access.reward.slots)))
+      )
+        throw new ConflictException(
+          "Conserva las condiciones del incentivo o quítalo del borrador antes de cambiar la participación.",
+        );
       if (access.status !== "DRAFT" && !access.access.canManage)
         throw new ForbiddenException(
           "Solo el creador puede editar una encuesta publicada sin respuestas.",
@@ -327,6 +365,25 @@ export class SurveyService {
       if (!survey.access.canManage)
         throw new ForbiddenException(
           "Solo el creador puede publicar o cerrar la encuesta.",
+        );
+      if (next === "PUBLISHED" && survey.reward) {
+        await requireRewardGoodStanding(db, ownerId);
+        if (
+          survey.reward.deliveryAt <= new Date() ||
+          (survey.reward.drawAt && survey.reward.drawAt <= new Date())
+        )
+          throw new BadRequestException(
+            "Actualiza las fechas del incentivo antes de publicar.",
+          );
+      }
+      if (
+        next === "CLOSED" &&
+        survey.reward &&
+        survey.closesAt &&
+        survey.closesAt > new Date()
+      )
+        throw new ConflictException(
+          "Una encuesta con incentivos conserva el plazo publicado; se cerrará por fecha o cupo.",
         );
       const expected: SurveyStatus =
         next === "PUBLISHED" ? "DRAFT" : "PUBLISHED";

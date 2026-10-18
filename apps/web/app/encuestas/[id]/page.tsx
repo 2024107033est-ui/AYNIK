@@ -1,3 +1,4 @@
+import { RewardSummary } from "../../../components/rewards";
 import Link from "next/link";
 import { publicSurvey } from "../../../lib/surveys";
 import { SurveyPreview } from "../../../components/survey-preview";
@@ -62,6 +63,12 @@ export default async function Page({
             </p>
           )}
       </section>
+      {survey.reward && <RewardSummary reward={survey.reward} />}
+      {survey.reward && participation?.submitted && (
+        <p>
+          <Link href="/panel/recompensas">Consultar mi recompensa</Link>
+        </p>
+      )}
       {(account || survey.participationMode === "PUBLIC") &&
       !participation?.isOwner &&
       !participation?.submitted &&

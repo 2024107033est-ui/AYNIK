@@ -1,3 +1,4 @@
+import { RewardSettings } from "../../../../components/rewards";
 import { ShareSurvey } from "../../../../components/share-survey";
 import Link from "next/link";
 import { DuplicateSurvey } from "../../../../components/duplicate-survey";
@@ -92,6 +93,7 @@ export default async function Page({
           </p>
         )}
       </section>
+      {survey.access?.canManage && <RewardSettings survey={survey} />}
       <div className="section-heading">
         <h2>Vista de tu encuesta</h2>
         <span>{survey.questions.length} preguntas</span>

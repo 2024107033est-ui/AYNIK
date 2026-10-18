@@ -12,8 +12,9 @@
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate deploy",
     "db:check": "node scripts/check-db.cjs",
-    "test:integration": "tsx --test test/auth.integration.ts test/surveys.integration.ts test/responses.integration.ts test/teams.integration.ts test/account-security.integration.ts test/web-features.integration.ts",
-    "test:web": "node scripts/wait-services.cjs && tsx --test test/web.integration.ts test/surveys.web.ts test/responses.web.ts test/teams.web.ts test/account-security.web.ts test/web-features.web.ts"
+    "test:integration": "tsx --test test/auth.integration.ts test/surveys.integration.ts test/responses.integration.ts test/teams.integration.ts test/account-security.integration.ts test/web-features.integration.ts test/examples-rewards.integration.ts",
+    "test:web": "node scripts/wait-services.cjs && tsx --test test/web.integration.ts test/surveys.web.ts test/responses.web.ts test/teams.web.ts test/account-security.web.ts test/web-features.web.ts test/rewards.web.ts",
+    "examples:seed": "tsx scripts/seed-examples.ts"
   },
   "dependencies": {
     "@nestjs/common": "12.1.3",

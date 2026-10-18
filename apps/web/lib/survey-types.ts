@@ -20,6 +20,7 @@ export interface Question {
   maxSelections?: number | null;
 }
 export interface Survey {
+  reward?: import("../components/rewards").Reward | null;
   participationMode?: "ACCOUNT" | "PUBLIC";
   closesAt?: string | null;
   maxResponses?: number | null;

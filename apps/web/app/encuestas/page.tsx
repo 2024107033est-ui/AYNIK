@@ -20,6 +20,12 @@ export default async function Page({
         Descubre las preguntas que nos conectan. {data.total} encuestas
         publicadas.
       </p>
+      <p className="notice">
+        ¿Quieres conocer AYNIK?{" "}
+        <Link href="/ejemplos">
+          Explora cinco encuestas de muestra con resultados simulados.
+        </Link>
+      </p>
       <SurveyFilters q={q} />
       {data.surveys.length ? (
         <SurveyCards data={data} q={q} />

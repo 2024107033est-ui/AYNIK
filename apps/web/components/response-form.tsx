@@ -20,6 +20,7 @@ export function ResponseForm({
   const [choices, setChoices] = useState<Record<string, string[]>>({});
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [rewardConsent, setRewardConsent] = useState(false);
   const [done, setDone] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -59,6 +60,7 @@ export function ResponseForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...(rewardConsent ? { rewardConsent: true } : {}),
           answers: survey.questions.map((q) => ({
             questionId: q.id,
             text: isTextQuestion(q.type) ? (texts[q.id!] ?? "") : "",
@@ -258,6 +260,22 @@ export function ResponseForm({
           </section>
         ))}
       </fieldset>
+      {survey.reward && (
+        <label className="response-option">
+          <input
+            type="checkbox"
+            checked={rewardConsent}
+            onChange={(e) => setRewardConsent(e.target.checked)}
+            disabled={pending}
+          />
+          <span>
+            Quiero inscribirme voluntariamente al incentivo y acepto sus
+            condiciones y plazo. Mi cuenta debe tener el correo verificado.
+            Puedo responder sin inscribirme; después del envío no se puede
+            añadir una inscripción.
+          </span>
+        </label>
+      )}
       {error && (
         <p role="alert" className="form-error">
           {error}

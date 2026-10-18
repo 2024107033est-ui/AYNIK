@@ -1,5 +1,6 @@
 import { z } from "zod";
 export const responseSchema = z.strictObject({
+  rewardConsent: z.boolean().optional(),
   answers: z
     .array(
       z.strictObject({

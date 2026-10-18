@@ -7,6 +7,7 @@ datasource db {
 }
 model Survey {
   id String @id @default(uuid()) @db.Uuid
+  isDemo Boolean @default(false)
   title String @db.VarChar(200)
   description String?
   status SurveyStatus @default(DRAFT)
@@ -18,6 +19,7 @@ model Survey {
   closesAt DateTime?
   maxResponses Int?
   version Int @default(1)
+  reward RewardCampaign?
   questions Question[]
   responses Response[]
   teamId String? @db.Uuid
@@ -40,6 +42,7 @@ model User {
   accountTokens AccountToken[]
   passwordHash String
   createdAt DateTime @default(now())
+  rewardEntries RewardEntry[]
   ownedTeams Team[]
   memberships TeamMember[]
   sessions Session[]
@@ -154,4 +157,40 @@ model AccountToken {
 enum AccountTokenKind {
  VERIFY
  RESET
+}
+
+model RewardCampaign {
+  id String @id @default(uuid()) @db.Uuid
+  surveyId String @unique @db.Uuid
+  survey Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  kind String @db.VarChar(8)
+  title String @db.VarChar(200)
+  terms String @db.VarChar(2000)
+  slots Int
+  amountMinor Int?
+  currency String @db.VarChar(3)
+  drawAt DateTime?
+  deliveryAt DateTime
+  drawnAt DateTime?
+  entries RewardEntry[]
+}
+model RewardEntry {
+  id String @id @default(uuid()) @db.Uuid
+  campaignId String @db.Uuid
+  campaign RewardCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  state String @db.VarChar(16)
+  createdAt DateTime @default(now())
+  events RewardEvent[]
+  @@unique([campaignId, userId])
+  @@index([userId, createdAt])
+}
+model RewardEvent {
+  id String @id @default(uuid()) @db.Uuid
+  entryId String @db.Uuid
+  entry RewardEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  action String @db.VarChar(16)
+  note String @db.VarChar(500)
+  createdAt DateTime @default(now())
 }

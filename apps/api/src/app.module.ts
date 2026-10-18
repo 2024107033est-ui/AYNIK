@@ -1,3 +1,5 @@
+import { RewardController } from "./rewards/reward.controller";
+import { RewardService } from "./rewards/reward.service";
 import {
   Controller,
   Get,
@@ -40,6 +42,7 @@ export class ReadyController {
 @Module({
   imports: [ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }])],
   controllers: [
+    RewardController,
     HealthController,
     ReadyController,
     AuthController,
@@ -49,6 +52,7 @@ export class ReadyController {
     AccountSecurityController,
   ],
   providers: [
+    RewardService,
     PrismaService,
     AuthService,
     SessionGuard,

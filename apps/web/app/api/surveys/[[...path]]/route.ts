@@ -22,9 +22,14 @@ async function forward(
       : parts.length === 0 ||
         (parts.length === 2 &&
           uuid.test(parts[0]) &&
-          ["publish", "close", "responses", "team", "duplicate"].includes(
-            parts[1],
-          ));
+          [
+            "publish",
+            "close",
+            "responses",
+            "team",
+            "duplicate",
+            "example-copy",
+          ].includes(parts[1]));
   if (!valid) return failure("Ruta no encontrada.", 404);
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const guest = !token && parts.length === 2 && parts[1] === "responses";

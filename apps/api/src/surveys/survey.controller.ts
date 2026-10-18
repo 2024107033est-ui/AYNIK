@@ -30,6 +30,19 @@ import { shareSchema } from "../teams/team.schema";
 @UseGuards(ThrottlerGuard)
 export class SurveyController {
   constructor(@Inject(SurveyService) private readonly surveys: SurveyService) {}
+  @Get("examples")
+  @Header("Cache-Control", "no-store")
+  examples() {
+    return this.surveys.examples();
+  }
+  @Post(":id/example-copy")
+  @UseGuards(SessionGuard)
+  exampleCopy(
+    @Req() r: SessionRequest,
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ) {
+    return this.surveys.copyExample(id, r.user.id);
+  }
   @Get("public")
   @Header("Cache-Control", "no-store")
   published(

@@ -152,11 +152,14 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
     event.preventDefault();
     setPending(true);
     setError("");
+    const closingValue = String(
+      new FormData(event.currentTarget).get("closesAt") ?? "",
+    );
     const body = {
       title,
       description,
       participationMode,
-      closesAt: closesAt ? new Date(closesAt).toISOString() : null,
+      closesAt: closingValue ? new Date(closingValue).toISOString() : null,
       maxResponses: maxResponses ? Number(maxResponses) : null,
       questions: normalizedQuestions,
       ...(survey ? { version: survey.version } : {}),
@@ -271,7 +274,9 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
                 Fecha y hora de cierre (opcional)
                 <input
                   type="datetime-local"
-                  value={closesAt}
+                  name="closesAt"
+                  defaultValue={closesAt}
+                  onInput={(e) => setClosesAt(e.currentTarget.value)}
                   onChange={(e) => setClosesAt(e.target.value)}
                 />
                 <span className="field-help">
@@ -552,7 +557,8 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
         </div>
         <p className="field-help">
           Los borradores son privados. Para publicar necesitarás al menos una
-          pregunta completa.
+          pregunta completa. Para ofrecer un incentivo, guarda el borrador y
+          abre Incentivos y compromiso de entrega en su página de gestión.
         </p>
       </form>
       {preview && (

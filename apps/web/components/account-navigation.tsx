@@ -11,7 +11,11 @@ export async function AccountNavigation() {
   return (
     <nav aria-label="Navegación principal">
       <NavigationLink href="/encuestas">Explorar</NavigationLink>
+      <NavigationLink href="/ejemplos">Ejemplos</NavigationLink>
       <NavigationLink href="/panel">Mi espacio</NavigationLink>
+      {account && (
+        <NavigationLink href="/panel/recompensas">Recompensas</NavigationLink>
+      )}
       {account ? (
         <NavigationLink href="/panel/cuenta" className="nav-account">
           {account.name}
