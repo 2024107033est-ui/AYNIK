@@ -1,3 +1,7 @@
+import {
+  ResultStatistics,
+  type DescriptiveStatistics,
+} from "../../../../../components/result-statistics";
 import { ExportPanel } from "../../../../../components/export-panel";
 import Link from "next/link";
 import { surveyRequest } from "../../../../../lib/surveys";
@@ -15,6 +19,7 @@ interface Results {
     id: string;
     title: string;
     type: QuestionType;
+    statistics?: DescriptiveStatistics | null;
     average: number | null;
     nps: number | null;
     answered: number;
@@ -70,6 +75,11 @@ export default async function Page({
               omisiones
             </span>
             <h2>{q.title}</h2>
+            <ResultStatistics
+              statistics={q.statistics}
+              options={q.options}
+              answered={q.answered}
+            />
             {q.average !== null && (
               <div className="result-metrics">
                 <div>

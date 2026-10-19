@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { csvCell, summaryCsv } from "../src/responses/results-csv";
 test("CSV quotes delimiters and neutralizes formulas, including leading whitespace", () => {
   assert.equal(csvCell('A,"B"'), '"A,""B"""');
+  assert.equal(csvCell(-2.5), '"-2.5"');
   assert.equal(csvCell("=1+1"), '"\'=1+1"');
   assert.ok(csvCell("  @SUM(A1)").startsWith("\"'"));
   assert.ok(csvCell("-1+1").startsWith("\"'"));

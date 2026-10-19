@@ -259,6 +259,26 @@ export class ResponseService {
         const choices = await db.$queryRaw<
           Array<{ questionId: string; choice: string; count: number }>
         >`SELECT a."questionId", c.choice, COUNT(*)::int AS count FROM "Answer" a JOIN "Response" r ON r.id=a."responseId" CROSS JOIN LATERAL unnest(a.choices) AS c(choice) WHERE r."surveyId"=${id}::uuid GROUP BY a."questionId", c.choice`;
+        const numericStats = await db.$queryRaw<
+          Array<{
+            questionId: string;
+            count: number;
+            mean: number;
+            median: number;
+            min: number;
+            max: number;
+            standardDeviation: number | null;
+          }>
+        >`WITH values_by_question AS (
+          SELECT a."questionId", CASE WHEN q.type='NUMBER' THEN a.text::double precision
+            ELSE a.choices[1]::double precision END AS value
+          FROM "Answer" a JOIN "Response" r ON r.id=a."responseId"
+          JOIN "Question" q ON q.id=a."questionId"
+          WHERE r."surveyId"=${id}::uuid AND q.type IN ('NUMBER','RATING','SATISFACTION','NPS')
+        ) SELECT "questionId", COUNT(value)::int AS count, AVG(value) AS mean,
+          percentile_cont(0.5) WITHIN GROUP (ORDER BY value) AS median,
+          MIN(value) AS min, MAX(value) AS max, STDDEV_SAMP(value) AS "standardDeviation"
+          FROM values_by_question GROUP BY "questionId"`;
         const questions = await Promise.all(
           survey.questions.map(async (question) => {
             const count =
@@ -284,6 +304,20 @@ export class ResponseService {
               : [];
             return {
               ...question,
+              statistics: ["NUMBER", "RATING", "SATISFACTION", "NPS"].includes(
+                question.type,
+              )
+                ? (numericStats.find(
+                    (item) => item.questionId === question.id,
+                  ) ?? {
+                    count: 0,
+                    mean: null,
+                    median: null,
+                    min: null,
+                    max: null,
+                    standardDeviation: null,
+                  })
+                : null,
               average:
                 ["RATING", "NPS", "SATISFACTION"].includes(question.type) &&
                 count

@@ -53,6 +53,42 @@ export async function summaryExcel(data: Results) {
   sheet.eachRow((row) => {
     row.alignment = { vertical: "top", wrapText: true };
   });
+  const statistics = book.addWorksheet("Estadística descriptiva");
+  statistics.addRow([
+    "Pregunta",
+    "N válido",
+    "Media",
+    "Mediana",
+    "Mínimo",
+    "Máximo",
+    "Desviación estándar muestral (n-1)",
+  ]);
+  for (const q of data.questions)
+    if (q.statistics) {
+      const n = q.statistics;
+      statistics.addRow([
+        q.title,
+        n.count,
+        n.mean,
+        n.median,
+        n.min,
+        n.max,
+        n.standardDeviation,
+      ]);
+    }
+  statistics.getRow(1).font = { bold: true };
+  statistics.columns.forEach((column, i) => {
+    column.width = i === 0 ? 55 : 22;
+    column.alignment = { wrapText: true };
+  });
+  statistics.views = [{ state: "frozen", ySplit: 1 }];
+  statistics.autoFilter = { from: "A1", to: "G1" };
+  statistics.getColumn(2).numFmt = "0";
+  for (let i = 3; i <= 7; i++) statistics.getColumn(i).numFmt = "0.####";
+  overview.addRow([
+    "Método",
+    "Estadística descriptiva sobre todas las respuestas válidas. Desviación muestral: n-1 (mínimo 2). No implica representatividad ni significación estadística.",
+  ]);
   return Buffer.from(await book.xlsx.writeBuffer());
 }
 export function summaryPdf(data: Results): Promise<Buffer> {
@@ -104,6 +140,29 @@ export function summaryPdf(data: Results): Promise<Buffer> {
         doc.text(
           `Promedio: ${q.average}${q.type === "NPS" ? " / 10" : " / 5"}`,
         );
+      if (q.statistics) {
+        const n = q.statistics;
+        const format = (value: number | null) =>
+          value === null
+            ? "No disponible"
+            : new Intl.NumberFormat("es-PE", {
+                maximumFractionDigits: 4,
+              }).format(value);
+        room(85);
+        doc.text(
+          `N válido: ${n.count} / Media: ${format(n.mean)} / Mediana: ${format(n.median)}`,
+        );
+        doc.text(`Mínimo: ${format(n.min)} / Máximo: ${format(n.max)}`);
+        doc.text(
+          `Desviación estándar muestral (n-1): ${format(n.standardDeviation)}`,
+        );
+        doc
+          .fontSize(9)
+          .text(
+            "Describe las respuestas recibidas; no implica representatividad. La desviación requiere al menos dos respuestas.",
+          )
+          .fontSize(10);
+      }
       if (q.nps !== null)
         doc.text(
           `NPS: ${q.nps} (promotores menos detractores, escala -100 a 100)`,

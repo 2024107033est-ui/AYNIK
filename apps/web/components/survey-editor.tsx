@@ -2,7 +2,7 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import type { Question, QuestionType, Survey } from "../lib/survey-types";
+import type { QuestionType, Survey } from "../lib/survey-types";
 import { SurveyPreview } from "./survey-preview";
 import { Modal } from "./modal";
 import {
@@ -17,10 +17,13 @@ import {
   type QuestionTemplate,
 } from "../lib/question-templates";
 
-interface EditorQuestion extends Question {
-  key: string;
-  optionText: string;
-}
+import {
+  duplicateQuestion,
+  moveQuestion,
+  surveyObjectives,
+  type SurveyObjective,
+  type EditorQuestion,
+} from "../lib/editor-questions";
 export function SurveyEditor({ survey }: { survey?: Survey }) {
   const router = useRouter();
   const [title, setTitle] = useState(survey?.title ?? "");
@@ -49,6 +52,12 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
     survey?.maxResponses?.toString() ?? "",
   );
   const [preview, setPreview] = useState(false);
+  const [objective, setObjective] = useState<SurveyObjective>("general");
+  const [announcement, setAnnouncement] = useState("");
+  const [removed, setRemoved] = useState<{
+    question: EditorQuestion;
+    index: number;
+  } | null>(null);
   const normalizedQuestions = questions.map((q) => ({
     title: q.title,
     type: q.type,
@@ -68,10 +77,13 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
   }));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [focusKey, setFocusKey] = useState<string | null>(null);
+  const [focusTarget, setFocusTarget] = useState<{ id: string } | null>(null);
+  function setFocusKey(key: string) {
+    setFocusTarget({ id: `title-${key}` });
+  }
   useEffect(() => {
-    if (focusKey) document.getElementById(`title-${focusKey}`)?.focus();
-  }, [focusKey]);
+    if (focusTarget) document.getElementById(focusTarget.id)?.focus();
+  }, [focusTarget]);
   function starter(category: string) {
     const presets: Record<
       string,
@@ -139,14 +151,43 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
     );
   }
   function move(index: number, direction: -1 | 1) {
+    const question = questions[index];
+    setQuestions((current) => moveQuestion(current, question.key, direction));
+    setAnnouncement(`Pregunta movida a la posición ${index + direction + 1}.`);
+    setFocusKey(question.key);
+  }
+  function duplicate(key: string) {
+    if (questions.length >= 20) return;
+    const newKey = crypto.randomUUID();
+    setQuestions((current) => duplicateQuestion(current, key, newKey));
+    setFocusKey(newKey);
+    setAnnouncement(
+      "Pregunta duplicada. Puedes editar la copia a continuación.",
+    );
+  }
+  function remove(question: EditorQuestion, index: number) {
+    setRemoved({ question, index });
+    setFocusTarget({ id: "undo-question" });
+    setQuestions((current) =>
+      current.filter((item) => item.key !== question.key),
+    );
+    setAnnouncement(
+      `Pregunta ${index + 1} eliminada. Puedes deshacer esta eliminación.`,
+    );
+  }
+  function undoRemove() {
+    if (!removed || questions.length >= 20) return;
+    const { question, index } = removed;
     setQuestions((current) => {
+      if (current.length >= 20 || current.some((q) => q.key === question.key))
+        return current;
       const next = [...current];
-      [next[index], next[index + direction]] = [
-        next[index + direction],
-        next[index],
-      ];
+      next.splice(Math.min(index, next.length), 0, question);
       return next;
     });
+    setRemoved(null);
+    setFocusKey(question.key);
+    setAnnouncement("Pregunta restaurada con sus opciones y configuración.");
   }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -317,27 +358,64 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
                 Cada opción añade una pregunta de ejemplo. Puedes cambiar el
                 texto y las alternativas antes de guardar.
               </p>
+              <label htmlFor="survey-objective">
+                ¿Qué quieres conocer?
+                <select
+                  id="survey-objective"
+                  value={objective}
+                  onChange={(event) =>
+                    setObjective(event.target.value as SurveyObjective)
+                  }
+                >
+                  {Object.entries(surveyObjectives).map(([key, item]) => (
+                    <option key={key} value={key}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="question-guidance">
+                {surveyObjectives[objective].hint} Las recomendaciones no
+                cambian tus preguntas.
+              </p>
               <div className="question-template-grid">
-                {questionTemplates.map((template) => (
-                  <button
-                    key={template.id}
-                    type="button"
-                    className="question-template"
-                    disabled={questions.length >= 20}
-                    onClick={() => addQuestion(template)}
-                    aria-label={`Añadir: ${template.label}`}
-                  >
-                    <span className="template-icon" aria-hidden="true">
-                      {template.icon}
-                    </span>
-                    <strong>{template.label}</strong>
-                    <span>{template.description}</span>
-                    <small>Ejemplo: {template.example}</small>
-                    <span className="template-add" aria-hidden="true">
-                      + Añadir pregunta
-                    </span>
-                  </button>
-                ))}
+                {[...questionTemplates]
+                  .sort(
+                    (a, b) =>
+                      Number(
+                        surveyObjectives[objective].templates.includes(b.id),
+                      ) -
+                      Number(
+                        surveyObjectives[objective].templates.includes(a.id),
+                      ),
+                  )
+                  .map((template) => (
+                    <button
+                      key={template.id}
+                      type="button"
+                      className="question-template"
+                      disabled={questions.length >= 20}
+                      onClick={() => addQuestion(template)}
+                      aria-label={`Añadir: ${template.label}`}
+                    >
+                      <span className="template-icon" aria-hidden="true">
+                        {template.icon}
+                      </span>
+                      <strong>{template.label}</strong>
+                      {surveyObjectives[objective].templates.includes(
+                        template.id,
+                      ) && (
+                        <span className="template-recommended">
+                          Recomendado para tu objetivo
+                        </span>
+                      )}
+                      <span>{template.description}</span>
+                      <small>Ejemplo: {template.example}</small>
+                      <span className="template-add" aria-hidden="true">
+                        + Añadir pregunta
+                      </span>
+                    </button>
+                  ))}
               </div>
               <p className="field-help" role="status">
                 {questions.length} de 20 preguntas añadidas
@@ -346,6 +424,27 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
                   : "."}
               </p>
             </section>
+            <div className="editor-feedback">
+              <p role="status" aria-live="polite">
+                {announcement}
+              </p>
+              {removed && (
+                <button
+                  type="button"
+                  className="button secondary"
+                  disabled={questions.length >= 20}
+                  id="undo-question"
+                  onClick={undoRemove}
+                >
+                  Deshacer última eliminación
+                </button>
+              )}
+              {removed && questions.length >= 20 && (
+                <p className="field-help">
+                  Libera un espacio para restaurar la pregunta eliminada.
+                </p>
+              )}
+            </div>
             {!questions.length && (
               <div className="card empty-state">
                 <h3>La conversación empieza aquí</h3>
@@ -375,11 +474,15 @@ export function SurveyEditor({ survey }: { survey?: Survey }) {
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
-                        setQuestions((current) =>
-                          current.filter((item) => item.key !== question.key),
-                        )
-                      }
+                      disabled={questions.length >= 20}
+                      onClick={() => duplicate(question.key)}
+                      aria-label={`Duplicar pregunta ${index + 1}`}
+                    >
+                      Duplicar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => remove(question, index)}
                       aria-label={`Quitar pregunta ${index + 1}`}
                     >
                       Quitar

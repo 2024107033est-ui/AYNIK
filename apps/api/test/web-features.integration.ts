@@ -209,7 +209,8 @@ test("web expansion: public participation, typed answers, immutable results, lim
           if (format === "xlsx") {
             const book = new ExcelJS.Workbook();
             await book.xlsx.load(file.body);
-            assert.equal(book.worksheets.length, 2);
+            assert.equal(book.worksheets.length, 3);
+            assert.ok(book.getWorksheet("Estadística descriptiva"));
             assert.equal(book.getWorksheet("Resumen")!.getCell("B2").value, 1);
           }
         }

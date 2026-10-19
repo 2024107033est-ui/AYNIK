@@ -1,3 +1,7 @@
+import {
+  ResultStatistics,
+  type DescriptiveStatistics,
+} from "../../../components/result-statistics";
 import { ExportPanel } from "../../../components/export-panel";
 import Link from "next/link";
 import { surveyRequest, publicSurvey } from "../../../lib/surveys";
@@ -9,6 +13,7 @@ interface ResultQuestion {
   title: string;
   answered: number;
   skipped: number;
+  statistics?: DescriptiveStatistics | null;
   average: number | null;
   nps: number | null;
   texts: string[];
@@ -77,6 +82,11 @@ export default async function Page({
             {q.average !== null ? ` · Promedio: ${q.average}` : ""}
             {q.nps !== null ? ` · NPS: ${q.nps}` : ""}
           </p>
+          <ResultStatistics
+            statistics={q.statistics}
+            options={q.options}
+            answered={q.answered}
+          />
           {q.options.map((o) => (
             <p key={o.label}>
               {o.label}: {o.count} ({o.percentage} %){" "}

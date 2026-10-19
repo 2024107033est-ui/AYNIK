@@ -86,7 +86,10 @@ export function ExportPanel({
         </div>
         <span className="badge">3 formatos</span>
       </div>
-      <p>Recuentos y porcentajes, sin textos ni datos personales.</p>
+      <p>
+        Frecuencias, porcentajes y estadísticas numéricas, sin textos ni datos
+        personales.
+      </p>
       <div className="export-grid">
         {formats.map((format) => (
           <button
