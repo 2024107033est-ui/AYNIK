@@ -109,6 +109,8 @@ Las copias contienen datos privados y están excluidas de Git. Las migraciones e
 
 ## Alcance de la versión
 
+El [informe académico y guion de sustentación](docs/academico/README.md) relacionan el MVP con requisitos, UML, arquitectura e interfaz para las semanas 1 a 8 de Ingeniería de Software.
+
 La aplicación está configurada para uso local. La operación pública requiere dominio, TLS, un proveedor SMTP y configuración de respaldo y secretos; usa `SESSION_COOKIE_SECURE=true` con HTTPS. Mailpit captura los mensajes únicamente para pruebas locales.
 
 Las recompensas se entregan manualmente: AYNIK registra compromisos y seguimiento, sin custodiar ni transferir dinero. Los resultados exportados son agregados; no incluyen identidades ni textos individuales. El análisis es descriptivo y no incluye correlaciones, ANOVA ni pruebas de hipótesis.

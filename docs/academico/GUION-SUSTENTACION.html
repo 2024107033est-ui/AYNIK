@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><title>AYNIK</title
+  ><style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 50px auto;
+      line-height: 1.55;
+      color: #172c2a;
+      padding: 0 24px;
+    }
+    h1,
+    h2,
+    h3 {
+      color: #000;
+    }
+    h2 {
+      margin-top: 2em;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.9em;
+    }
+    td,
+    th {
+      border: 1px solid #d9d9d9;
+      padding: 10px;
+    }
+    th {
+      background: #34454b;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background: #f2f5f6;
+    }
+    img {
+      max-width: 100%;
+    }
+    figure {
+      margin: 25px 0;
+    }
+    figcaption {
+      font-size: 0.85em;
+    }
+    @media print {
+      h2 {
+        break-before: page;
+      }
+      tr,
+      figure {
+        break-inside: avoid;
+      }
+      body {
+        margin: 0;
+      }
+    }
+  </style>
+  <body>
+    <h1>Sustentación de AYNIK</h1>
+    <h2>Guion de exposición y respuestas</h2>
+    <p>Ingeniería de Software · Semanas 1 a 8 · 20 de octubre de 2026</p>
+    <p>
+      Duración prevista 12 minutos. Practicar y ajustar al tiempo que indique el
+      docente.
+    </p>
+    <h2>1 Idea principal</h2>
+    <p>
+      AYNIK permite demostrar cómo una necesidad se transforma en requisitos,
+      reglas, modelos y comportamiento verificable. El propósito de la
+      exposición es justificar decisiones, no enumerar tecnologías. Cada
+      afirmación importante debe acompañarse de una pantalla, una relación del
+      modelo o una evidencia del código.
+    </p>
+    <h2>2 Exposición de doce minutos</h2>
+    <h3>Minuto 0 a 1 Problema y alcance</h3>
+    <p>
+      “Presento AYNIK, un MVP web para gestionar encuestas colaborativas. El
+      problema que abordamos es coordinar creación, participación y resultados
+      con reglas claras. El creador necesita controlar su formulario y los
+      permisos; el participante necesita comprender qué responde; el colaborador
+      necesita trabajar dentro de su rol.”
+    </p>
+    <p>
+      “La propuesta reúne esas tareas. Su utilidad para instituciones y empresas
+      todavía debe validarse con usuarios reales. Hoy demostraré el
+      funcionamiento y las decisiones de análisis y diseño, sin presentar las
+      muestras ficticias como una investigación de mercado.”
+    </p>
+    <p>
+      Mostrar portada y delimitar web local. Evitar invertir este minuto en
+      nombres de librerías.
+    </p>
+    <h3>Minuto 1 a 2 Fundamentos y proceso</h3>
+    <p>
+      “Aplicamos ingeniería de software al mantener coherencia entre requisitos,
+      código y pruebas. Por ejemplo, impedir cambios en preguntas que ya tienen
+      respuestas protege el significado de los datos.”
+    </p>
+    <p>
+      “El proceso fue incremental: primero acceso y encuestas, después
+      participación y equipos, y luego exportaciones y mejoras. El historial Git
+      permite localizar esas entregas. No lo denominamos Scrum formal porque no
+      documentamos todos sus roles y ceremonias.”
+    </p>
+    <p>Mostrar tres entregas, no toda la lista de commits.</p>
+    <h3>Minuto 2 a 3 Requisitos</h3>
+    <p>
+      “Diferenciamos una función de una cualidad. Consultar resultados es RF13;
+      exigir autorización en servidor es RNF01. Ambos se necesitan: una pantalla
+      de resultados sin control de acceso cumpliría una parte del comportamiento
+      y fallaría en seguridad.”
+    </p>
+    <p>
+      “Los requisitos tienen identificador y criterio observable. Los objetivos
+      aún no medidos, como rendimiento bajo carga, aparecen expresamente como
+      pendientes.”
+    </p>
+    <p>
+      Mostrar dos filas del SRS. Explicar cómo se probaría permiso y denegación.
+    </p>
+    <h3>Minuto 3 a 4 Casos de uso</h3>
+    <p>
+      “Los actores son roles: creador, participante y colaborador. Una persona
+      puede asumir varios. Responder incluye validar preguntas y guardar de
+      forma consistente; también contempla encuesta cerrada, duplicado y cupo
+      agotado.”
+    </p>
+    <p>
+      “La inscripción en un incentivo es opcional y condicionada. Por eso se
+      modela como extensión del envío, no como obligación de toda respuesta.”
+    </p>
+    <p>
+      Mostrar figura 1 y CU03. No confundir autenticación con una inclusión
+      obligatoria si ya existe sesión.
+    </p>
+    <h3>Minuto 4 a 5 Clases y objetos</h3>
+    <p>
+      “Survey representa encuesta, Question pregunta, Response una participación
+      completa y Answer cada contestación. Una participación agrupa varias
+      contestaciones. Separarlas evita confundir el número de personas con el
+      número de respuestas a preguntas.”
+    </p>
+    <p>
+      “Las clases definen estructura. El diagrama de objetos muestra una
+      encuesta y una participación ficticias con valores concretos. La lógica no
+      reside en las tablas: está en servicios.”
+    </p>
+    <p>Mostrar figuras 2 y 3; explicar una multiplicidad y una composición.</p>
+    <h3>Minuto 5 a 6 Arquitectura</h3>
+    <p>
+      “La interfaz recibe acciones; la API aplica reglas; PostgreSQL conserva
+      datos. Separar responsabilidades ayuda a modificar presentación sin
+      reescribir todas las reglas.”
+    </p>
+    <p>
+      “El servidor vuelve a validar el cupo al enviar. Dos personas podrían ver
+      el último cupo, pero la transacción ordena la recepción. La interfaz no
+      decide por sí sola.”
+    </p>
+    <p>Mostrar arquitectura y señalar la responsabilidad del servicio.</p>
+    <h3>Minuto 6 a 7 Patrones y decisiones</h3>
+    <p>
+      “NestJS gestiona proveedores compartidos por defecto, como PrismaService.
+      Es alcance singleton dentro de la aplicación, no una instancia universal
+      entre servidores.”
+    </p>
+    <p>
+      “MailService adapta nuestra operación de correo a Nodemailer. Factory
+      Method no está implementado como jerarquía formal; no se añadió solo para
+      nombrarlo. La arquitectura se describe mejor como web con API por capas
+      que como MVC clásico.”
+    </p>
+    <p>
+      No afirmar que utilizar un framework demuestra automáticamente todos los
+      patrones.
+    </p>
+    <h3>Minuto 7 a 9 Demostración</h3>
+    <p>
+      Abrir borrador preparado; añadir una pregunta y mostrar guardar. Abrir
+      vista previa, introducir un dato y cerrar. Explicar que no genera
+      participación. Publicar y responder desde otra cuenta o sesión preparada.
+      Si el tiempo no permite el envío completo, mostrar una encuesta de prueba
+      cerrada y explicar qué pasos se han preparado.
+    </p>
+    <p>
+      Mostrar un rechazo significativo, preferiblemente una pregunta obligatoria
+      vacía o un acceso no autorizado. No manipular datos privados para producir
+      un error. Mantener una captura de respaldo si la conexión local falla.
+    </p>
+    <p>
+      “No evaluamos únicamente el camino feliz. El rechazo correcto también
+      forma parte del requisito.”
+    </p>
+    <h3>Minuto 9 a 10 Resultados e interpretación</h3>
+    <p>
+      Abrir la muestra de tienda. Mostrar frecuencia, media, mediana y tabla.
+      “Estos datos son ficticios. Cinco respuestas sirven para demostrar
+      cálculo, no para concluir que todos los clientes están satisfechos.”
+    </p>
+    <p>
+      “En selección múltiple una persona elige varias alternativas; por ello los
+      porcentajes pueden sumar más de cien. Las exportaciones son resúmenes sin
+      identidades ni textos individuales.”
+    </p>
+    <p>
+      Pulsar una descarga preparada. No confundir un resumen agregado con una
+      base de microdatos para ANOVA.
+    </p>
+    <h3>Minuto 10 a 11 Interfaz y trazabilidad</h3>
+    <p>
+      “La vista previa previene errores; los estados de botones informan; la
+      navegación por teclado y el diálogo nativo aportan accesibilidad. No
+      declaramos una auditoría WCAG completa.”
+    </p>
+    <p>
+      “La matriz conecta RF14 con el servicio de resultados y una prueba con
+      valores conocidos. Esto permite verificar la afirmación sin depender de
+      una impresión visual.”
+    </p>
+    <p>Mostrar una fila de trazabilidad.</p>
+    <h3>Minuto 11 a 12 Conclusión</h3>
+    <p>
+      “El aporte es un recorrido funcional respaldado por requisitos y modelos.
+      El MVP permite crear, publicar, responder y revisar resultados con
+      restricciones de acceso.”
+    </p>
+    <p>
+      “Las siguientes validaciones son usuarios reales, rendimiento y
+      accesibilidad completa. La versión no procesa dinero ni está desplegada
+      públicamente. Las limitaciones forman parte de una especificación
+      responsable.”
+    </p>
+    <p>Cerrar con la idea principal y abrir preguntas.</p>
+    <h2>3 Preguntas que puede plantear el docente</h2>
+    <h3>Por qué no basta con una aplicación que funcione</h3>
+    <p>
+      Porque el funcionamiento visible no explica necesidad, alcance, errores
+      posibles ni decisiones. El informe permite contrastar lo pedido con lo
+      construido y mantenerlo cuando cambie. Mostrar RF13, CU05 y la prueba de
+      permisos.
+    </p>
+    <h3>Qué diferencia un requisito funcional de uno no funcional</h3>
+    <p>
+      El funcional describe una capacidad, como exportar. El no funcional
+      establece una cualidad o restricción, como preservar confidencialidad. Un
+      requisito no funcional debe poder verificarse; “ser rápido” resulta
+      ambiguo sin escenario y umbral.
+    </p>
+    <h3>Cómo obtuvieron los requisitos</h3>
+    <p>
+      Mediante conversaciones de definición y revisión del producto,
+      contrastadas con el repositorio. No hubo entrevistas formales documentadas
+      con empresas. El informe incluye instrumentos preparados para esa
+      validación.
+    </p>
+    <h3>Por qué eligieron desarrollo incremental</h3>
+    <p>
+      Las necesidades se ajustaron durante el uso y revisión. Entregas
+      funcionales permitieron ampliar capacidades y corregirlas. Git demuestra
+      la evolución, pero no prueba por sí mismo una metodología Scrum.
+    </p>
+    <h3>Qué significa composición en el modelo</h3>
+    <p>
+      Una parte depende del todo en su ciclo de vida. Las preguntas pertenecen a
+      una encuesta y las contestaciones a una participación. No toda clave
+      foránea se representa como composición; se debe justificar la dependencia.
+    </p>
+    <h3>Dónde están los métodos de las clases</h3>
+    <p>
+      Las entidades del esquema representan datos. Las operaciones están en
+      servicios como SurveyService y ResponseService. El diagrama de aplicación
+      muestra esos métodos sin inventarlos dentro de entidades.
+    </p>
+    <h3>Qué diferencia clase y objeto</h3>
+    <p>
+      Survey es la definición; encuestaA es una instancia con título y estado
+      concretos. La multiplicidad describe posibles vínculos entre instancias,
+      no cantidades fijas de registros existentes.
+    </p>
+    <h3>Por qué no crearon herencia para estudiantes y empresas</h3>
+    <p>
+      Esos segmentos pueden utilizar las mismas operaciones. La herencia no se
+      introduce por etiquetar usuarios; requeriría diferencias de comportamiento
+      justificadas. La herencia técnica PrismaService y PrismaClient sí existe.
+    </p>
+    <h3>Es realmente MVC</h3>
+    <p>
+      Hay separación de presentación, recepción y datos, pero el servidor API no
+      renderiza las vistas. Por precisión se describe como cliente web y API por
+      capas, con afinidad a responsabilidades de MVC.
+    </p>
+    <h3>Dónde está Factory Method</h3>
+    <p>
+      No se implementó formalmente. Crear objetos con una función no demuestra
+      el patrón. Una futura familia de exportadores podría justificarlo, pero el
+      diseño actual debe explicarse tal como existe.
+    </p>
+    <h3>Cómo evitan respuestas duplicadas</h3>
+    <p>
+      Por restricciones asociadas a cuenta o identificador del navegador.
+      Cambiar navegador o borrar cookies puede permitir repetir en modo público.
+      No se ofrece identificación de persona única.
+    </p>
+    <h3>Cómo protegen los resultados</h3>
+    <p>
+      El servidor valida sesión y relación con encuesta o equipo. Ocultar un
+      botón no es suficiente. Solo los ejemplos ficticios tienen resultados
+      públicos; conocer el identificador de una encuesta normal no concede
+      permiso.
+    </p>
+    <h3>Puede el creador modificar una encuesta con respuestas</h3>
+    <p>
+      No puede cambiar su contenido después de recibir respuestas. Las
+      incentivadas bloquean condiciones desde publicación. La alternativa es
+      duplicar como nuevo borrador, sin copiar participaciones.
+    </p>
+    <h3>Por qué la selección múltiple puede superar cien por ciento</h3>
+    <p>
+      Se divide cada alternativa entre personas que respondieron, y una persona
+      puede seleccionar varias. El denominador debe mostrarse para evitar
+      interpretaciones incorrectas.
+    </p>
+    <h3>Media y mediana significan lo mismo</h3>
+    <p>
+      No. La media suma valores y divide entre su cantidad; la mediana
+      representa el centro del orden. En una escala se interpretan códigos
+      numéricos, no unidades físicas. Coincidir en un ejemplo no las convierte
+      en la misma medida.
+    </p>
+    <h3>Las recompensas están garantizadas</h3>
+    <p>
+      No. El sistema registra compromisos, plazos y estados de entrega manual.
+      No recibe dinero ni arbitra disputas. La restricción de nuevas campañas
+      ante incumplimientos es seguimiento, no garantía económica.
+    </p>
+    <h3>Qué falta para producción</h3>
+    <p>
+      Dominio, TLS, correo real, operación de respaldos, observabilidad y
+      validaciones adicionales. El MVP local y sus pruebas no demuestran
+      disponibilidad ni capacidad para una cantidad de usuarios no medida.
+    </p>
+    <h3>Cómo demuestran calidad</h3>
+    <p>
+      Con criterios observables y pruebas pertinentes, sin convertir su cantidad
+      en cobertura. Mostrar el caso de 12 valores y las medidas esperadas.
+      Explicar qué verificó y qué no.
+    </p>
+    <h2>4 Estructura sugerida de diapositivas</h2>
+    <table>
+      <tr>
+        <th>Diapositiva</th>
+        <th>Contenido</th>
+        <th>Evidencia</th>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>Problema y alcance</td>
+        <td>Objetivos y límites</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Proceso incremental</td>
+        <td>Tres entregas Git</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Requisitos</td>
+        <td>RF13 y RNF01</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>Casos de uso</td>
+        <td>Figura 1</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>Clases y objetos</td>
+        <td>Figuras 2 y 3</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>Arquitectura y patrones</td>
+        <td>Figura 5 y límites</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>Demostración</td>
+        <td>Editor, respuesta y rechazo</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>Resultados</td>
+        <td>Tabla y exportación</td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td>Trazabilidad y UI</td>
+        <td>RF14 y evidencia</td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td>Conclusiones</td>
+        <td>Alcance logrado y validaciones pendientes</td>
+      </tr>
+    </table>
+    <p>
+      Esta es una estructura para elaborar diapositivas; no se presenta como un
+      archivo de presentación ya creado.
+    </p>
+    <h2>5 Ensayo y preparación final</h2>
+    <p>
+      Completar nombres y revisar fechas. Ensayar con cronómetro sin leer
+      párrafos completos. Guardar accesos y cuentas de prueba de forma privada.
+      Probar arranque antes de exponer. Mantener disponibles informe, diagramas
+      y captura de resultados.
+    </p>
+    <p>
+      Cada integrante debe poder explicar al menos una decisión con necesidad,
+      solución, evidencia y límite. Preparar relevo entre quienes exponen sin
+      repetir la introducción. Si una pregunta supera el alcance, reconocerlo y
+      explicar cómo se verificaría.
+    </p>
+    <p>
+      No afirmar entrevistas, estadísticas de mercado, certificaciones, patrones
+      o mediciones que no se realizaron. El uso de herramientas y la autoría
+      deben declararse conforme a las reglas de la universidad. La sustentación
+      exige comprender las decisiones y poder reproducir las comprobaciones.
+    </p>
+  </body>
+</html>
