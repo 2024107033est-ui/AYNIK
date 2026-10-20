@@ -31,7 +31,6 @@ export async function verifyPassword(
     parts[0] === "scrypt-v1" &&
     /^[a-f0-9]{32}$/.test(parts[1]) &&
     /^[a-f0-9]{128}$/.test(parts[2]);
-  // Missing accounts still perform the same expensive derivation.
   const salt = valid ? Buffer.from(parts[1], "hex") : Buffer.alloc(16);
   const expected = valid ? Buffer.from(parts[2], "hex") : Buffer.alloc(64);
   const actual = await derive(password, salt);

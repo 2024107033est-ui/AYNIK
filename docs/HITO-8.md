@@ -1,5 +1,7 @@
 # Hito 8: operación local y revisión de dependencias
 
+> Documento histórico de una etapa de desarrollo. Para el alcance vigente consulta el [README](../README.md) y las guías actuales.
+
 ## Diagnóstico
 
 `pnpm run doctor` comprueba archivos de entorno sin imprimir su contenido, estado y salud de contenedores, frontend, conexión API/PostgreSQL y buzón local. Termina con código distinto de cero si falta algún servicio. No instala herramientas ni modifica la configuración.

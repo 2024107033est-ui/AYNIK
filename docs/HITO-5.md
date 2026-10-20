@@ -1,5 +1,7 @@
 # Hito 5: equipos y colaboración
 
+> Documento histórico de una etapa de desarrollo. Para el alcance vigente consulta el [README](../README.md) y las guías actuales.
+
 ## Flujo
 
 Desde `/panel/equipos` se puede crear un equipo o aceptar un código. La página `/panel/equipos/[id]` muestra integrantes y encuestas compartidas. Cada creador asigna su encuesta a un equipo desde «Colaboración» en la gestión de la encuesta; el valor inicial es «Solo yo».

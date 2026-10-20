@@ -1,5 +1,7 @@
 # Hito 4: participación y resultados
 
+> Documento histórico de una etapa de desarrollo. Para el alcance vigente consulta el [README](../README.md) y las guías actuales.
+
 ## Alcance
 
 Las personas con sesión pueden responder encuestas publicadas una sola vez por cuenta. El creador no puede responder su propia encuesta. Se admiten texto, selección única y selección múltiple, con validación de preguntas obligatorias y opciones en el servidor. Las respuestas enviadas no se pueden editar.

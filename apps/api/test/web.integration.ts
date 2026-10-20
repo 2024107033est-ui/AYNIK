@@ -33,7 +33,6 @@ function panel(cookie?: string) {
 test("browser-facing authentication over HTTP: private cookies, panel protection and logout", async (t) => {
   let cookie = "";
   try {
-    // CI starts both servers in the preceding step. Wait for readiness, not an arbitrary delay.
     let ready = false;
     for (let i = 0; i < 30; i++) {
       try {

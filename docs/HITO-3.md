@@ -1,5 +1,7 @@
 # Hito 3: creación y gestión de encuestas
 
+> Documento histórico de una etapa de desarrollo. Para el alcance vigente consulta el [README](../README.md) y las guías actuales.
+
 Cada cuenta puede preparar sus propias preguntas, guardarlas como borrador y publicar la encuesta para que aparezca en Explorar. Todos los datos proceden de PostgreSQL; no se incluyen encuestas de demostración permanentes.
 
 ## Alcance

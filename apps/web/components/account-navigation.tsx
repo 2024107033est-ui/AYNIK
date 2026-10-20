@@ -5,8 +5,6 @@ export async function AccountNavigation() {
   let account = null;
   try {
     account = await currentAccount();
-  } catch {
-    /* The panel reports service outages explicitly. */
-  }
+  } catch {}
   return <SiteNavigation accountName={account?.name ?? null} />;
 }

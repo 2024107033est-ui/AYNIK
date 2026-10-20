@@ -1,5 +1,7 @@
 # Hito 2: cuentas y acceso
 
+> Documento histórico de una etapa de desarrollo. Para el alcance vigente consulta el [README](../README.md) y las guías actuales.
+
 El siguiente paso a partir de los fundamentos es que cada persona pueda crear una cuenta y entrar a su propio espacio. Las pantallas de acceso dejan de ser marcadores: usan la API de NestJS y PostgreSQL mediante Prisma.
 
 ## Alcance

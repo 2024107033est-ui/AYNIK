@@ -71,7 +71,6 @@ export class AccountSecurityService {
       } catch {
         console.error("AYNIK recovery email could not be delivered.");
       }
-    // Keep fast successful/local requests and absent accounts on the same response floor.
     await new Promise((resolve) =>
       setTimeout(resolve, Math.max(0, 500 - (Date.now() - start))),
     );

@@ -1,5 +1,7 @@
 # Hito 7: descubrimiento, exportación y experiencia visual
 
+> Documento histórico de una etapa de desarrollo. Para el alcance vigente consulta el [README](../README.md) y las guías actuales.
+
 ## Funciones
 
 - Búsqueda por título y descripción en el catálogo público y en el panel. Hasta 100 caracteres, con validación en el servidor.

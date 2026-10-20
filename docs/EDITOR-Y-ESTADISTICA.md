@@ -17,9 +17,9 @@
 - Los resúmenes CSV añaden columnas estadísticas. Excel añade la hoja Estadística descriptiva. PDF incorpora las medidas por pregunta. No se exportan textos ni identidades.
 - La lectura narrativa se muestra en la web; las exportaciones contienen tablas/medidas, no esa narrativa.
 
-## Alcance y siguiente etapa posible
+## Límites del análisis
 
-No se implementaron correlaciones, ANOVA, pruebas de hipótesis ni cruces entre variables. RStudio es opcional para análisis avanzados. Antes de habilitar esos análisis se necesitan variables y diseño adecuados; los resúmenes agregados actuales no conservan el emparejamiento por respuesta. Una futura exportación de microdatos requiere definir acceso y privacidad; no se añadió en esta entrega.
+No se implementaron correlaciones, ANOVA, pruebas de hipótesis ni cruces entre variables. RStudio es opcional para análisis avanzados. Antes de habilitar esos análisis se necesitan variables y diseño adecuados; los resúmenes agregados actuales no conservan el emparejamiento por respuesta. Una futura exportación de microdatos requiere definir acceso y privacidad; no está disponible en esta versión.
 
 ## Validación
 

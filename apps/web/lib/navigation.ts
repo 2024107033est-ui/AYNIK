@@ -1,4 +1,3 @@
-/** Match complete route segments so sibling sections cannot appear selected. */
 export function isNavigationActive(path: string, href: string): boolean {
   if (path === href) return true;
   if (href === "/panel") {

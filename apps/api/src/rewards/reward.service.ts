@@ -182,7 +182,6 @@ export class RewardService {
           orderBy: { id: "asc" },
           select: { id: true },
         });
-        // Fisher-Yates with cryptographic random indices; the committed outcome cannot be rerolled.
         for (let i = entries.length - 1; i > 0; i--) {
           const j = randomInt(i + 1);
           [entries[i], entries[j]] = [entries[j], entries[i]];
@@ -255,7 +254,6 @@ export class RewardService {
         throw new ConflictException(
           "Esta acción no corresponde al estado actual. Actualiza la página.",
         );
-      // A creator cannot clear a participant's complaint by declaring another delivery.
       const state =
         action === "DELIVER"
           ? entry.state === "DISPUTED"

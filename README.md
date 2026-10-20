@@ -1,37 +1,36 @@
 # AYNIK
 
-Encuestas colaborativas · Crea, comparte, participa y consulta resultados.
+Encuestas colaborativas para proyectos académicos, empresas y comunidades.
 
-## Estado del proyecto
+**MVP web · Versión 0.1.0**
 
-- **Hito 1 completo:** monorepositorio, identidad AYNIK, frontend, API, PostgreSQL 17, Prisma y pruebas automáticas.
-- **Hito 2 implementado:** registro, ingreso, cierre de sesión, cuentas persistentes, sesiones revocables y panel privado.
-- **Hito 3 implementado:** encuestas propias, editor de preguntas, borradores privados, publicación, cierre y catálogo público.
-- **Hito 4 implementado:** participación por cuenta, respuestas validadas y resultados privados para el creador.
-- **Hito 5 implementado:** equipos, invitaciones revocables, roles de lector/editor y encuestas compartidas.
-- **Hito 6 implementado:** verificación de correo, recuperación de contraseña y buzón SMTP local.
-- **Hito 7 implementado:** búsqueda, filtros, resumen CSV y mejoras visuales y de accesibilidad.
-- **Hito 8 implementado:** diagnóstico local, respaldo verificado, cabeceras y revisión de dependencias.
-- **Pendiente externo:** proveedor SMTP real, dominio/TLS y despliegue público.
+## Funciones
 
-Consulta [el alcance y las comprobaciones del Hito 2](docs/HITO-2.md).
-Consulta [el alcance y las comprobaciones del Hito 3](docs/HITO-3.md).
-Consulta [el alcance y las comprobaciones del Hito 4](docs/HITO-4.md).
-Consulta [el alcance y las comprobaciones del Hito 5](docs/HITO-5.md).
-Consulta [el alcance y las comprobaciones del Hito 6](docs/HITO-6.md).
-Consulta [el alcance y las comprobaciones del Hito 7](docs/HITO-7.md).
-Consulta [el alcance y las comprobaciones del Hito 8](docs/HITO-8.md).
+- Registro, ingreso, verificación de correo, recuperación de contraseña y gestión de sesiones.
+- Creación de encuestas con plantillas, recomendaciones, preguntas editables, duplicación y vista previa.
+- Texto, selección única y múltiple, escalas de satisfacción, estrellas, NPS, números y fechas.
+- Publicación, participación con o sin cuenta, cierre por fecha o cupo y enlace compartible con QR.
+- Equipos con permisos de lectura y edición.
+- Resultados, tablas de frecuencias, estadística descriptiva y resúmenes CSV, Excel y PDF.
+- Cinco ejemplos públicos con datos ficticios y resultados completos.
+- Sorteos y recompensas de pago manual con condiciones, plazos y seguimiento de entregas y reclamaciones.
 
-## Arquitectura
+## Requisitos
 
-- apps/web: Next.js 16, TypeScript, Tailwind CSS 4; puerto 3000.
-- apps/api: NestJS 12, TypeScript; puerto 3001; Prisma 6.
-- packages/ui: identidad y componentes compartidos AYNIK; primaria #0D9488.
-- compose.yaml: PostgreSQL 17, volumen persistente, healthcheck y puerto restringido a localhost.
+Node.js >=24.15, pnpm 11.25, Docker Desktop con Compose v2 y Git.
 
-Requisitos: Node >=24.15, pnpm 11.25, Docker Desktop con Compose v2, Git. VS Code recomendado.
+| Componente       | Tecnología                             | Dirección local           |
+| ---------------- | -------------------------------------- | ------------------------- |
+| Web              | Next.js 16, TypeScript, Tailwind CSS 4 | http://localhost:3000     |
+| API              | NestJS 12, TypeScript, Prisma 6        | http://localhost:3001/api |
+| Base de datos    | PostgreSQL 17                          | localhost:55432           |
+| Buzón de pruebas | Mailpit                                | http://localhost:8025     |
 
-## Inicio
+El código web está en `apps/web`, la API en `apps/api` y los componentes compartidos en `packages/ui`.
+
+## Primera instalación
+
+Desde la raíz del repositorio:
 
 ```sh
 pnpm install
@@ -42,50 +41,76 @@ pnpm db:migrate
 pnpm dev
 ```
 
-El generador crea contraseñas aleatorias solo en archivos locales ignorados y no sobrescribe entornos existentes. Nunca subas .env. No hay secretos predeterminados utilizables. DATABASE_URL pertenece al backend y API_URL se usa solo en el servidor del frontend.
+La configuración inicial crea contraseñas aleatorias en archivos locales ignorados por Git y conserva los entornos existentes. No subas archivos `.env` ni credenciales al repositorio.
 
-## Comprobaciones
+Para cargar las cinco muestras, ejecuta una vez:
+
+```sh
+pnpm --filter @aynik/api examples:seed
+```
+
+## Arranque habitual
+
+Abre Docker Desktop y, desde la raíz del proyecto, ejecuta:
+
+```sh
+docker compose up -d --wait
+pnpm dev
+```
+
+Abre http://localhost:3000. Mantén abierta la terminal mientras uses la aplicación. Para detener los procesos web y API pulsa `Ctrl+C`; `docker compose down` detiene los contenedores conservando los datos. No añadas `-v`, porque eliminaría el volumen de la base de datos.
+
+## Rutas principales
+
+| Ruta                               | Uso                             |
+| ---------------------------------- | ------------------------------- |
+| `/encuestas`                       | Encuestas publicadas            |
+| `/ejemplos`                        | Muestras y resultados ficticios |
+| `/registrarse`, `/ingresar`        | Acceso                          |
+| `/panel`                           | Espacio personal                |
+| `/panel/encuestas/nueva`           | Crear encuesta                  |
+| `/panel/encuestas/[id]/editar`     | Editor                          |
+| `/panel/encuestas/[id]/resultados` | Resultados autorizados          |
+| `/panel/equipos`                   | Colaboración                    |
+| `/panel/recompensas`               | Seguimiento de incentivos       |
+| `/panel/cuenta`                    | Seguridad de la cuenta          |
+
+## Verificación y mantenimiento
 
 ```sh
 pnpm typecheck
 pnpm test
 pnpm --filter @aynik/api test:integration
-pnpm build
+pnpm --filter @aynik/api build
+pnpm --filter @aynik/web build
 pnpm format:check
 pnpm --filter @aynik/api db:validate
-docker compose exec postgres pg_isready -U aynik -d aynik
+pnpm run doctor
 ```
 
-Rutas: http://localhost:3000/ , /encuestas, /encuestas/[id], /registrarse, /ingresar, /panel, /panel/encuestas/nueva, /panel/encuestas/[id] y /panel/encuestas/[id]/editar, /panel/encuestas/[id]/resultados, /panel/equipos y /panel/equipos/[id]. El panel requiere una sesión válida y las encuestas privadas requieren ser creador o integrante del equipo asignado. API: http://localhost:3001/api/health. Health comprueba vida del proceso, no conexión a PostgreSQL; database=not_checked evita reportar una conexión no verificada.
+Con la web y la API en ejecución, `pnpm --filter @aynik/api test:web` verifica los recorridos HTTP con cuentas temporales. GitHub Actions ejecuta las comprobaciones en cada push y pull request.
 
-Las cuentas, sesiones, encuestas, preguntas y respuestas usan PostgreSQL real. Los equipos permiten consultar resultados y editar borradores según el rol asignado. Prisma Client se genera con db:generate y las migraciones están versionadas. La API incorpora cabeceras Helmet, CORS de origen único, límites de solicitudes y validación estricta. No exponer estos servicios de desarrollo a Internet.
+`/api/health` comprueba el proceso de la API; `/api/ready` comprueba también PostgreSQL.
 
-## Datos locales
+```sh
+pnpm db:backup
+pnpm db:backup:verify backups/ARCHIVO.dump
+```
 
-docker compose down conserva el volumen. No uses down -v salvo que quieras borrar los datos. Antes de producción configura TLS, gestor de secretos y backups; usa SESSION_COOKIE_SECURE=true. La recuperación y verificación funcionan con Mailpit local (http://localhost:8025). El envío externo requiere configurar un proveedor SMTP; quedan pendientes la operación pública y sus controles de despliegue.
+Las copias contienen datos privados y están excluidas de Git. Las migraciones están versionadas; aplícalas con `pnpm db:migrate` después de actualizar el proyecto.
 
-La ruta /api/ready verifica PostgreSQL mediante Prisma: responde 200 si conecta y 503 si está inaccesible. GitHub Actions ejecuta tipos, pruebas, esquema y compilación en cada push y pull request.
+## Guías
 
-Después de migrar, ejecuta pnpm --filter @aynik/api db:check para verificar escritura, lectura y eliminación dentro de una transacción.
+- [Funciones web y reglas de participación](docs/WEB-ETAPA-1-10.md).
+- [Creador de preguntas](docs/CREADOR-GUIADO.md).
+- [Editor, tablas e interpretación estadística](docs/EDITOR-Y-ESTADISTICA.md).
+- [Ejemplos y recompensas](docs/EJEMPLOS-Y-RECOMPENSAS.md).
+- [Duplicación de encuestas](docs/MEJORAS-REUTILIZACION.md).
 
-El puerto local de PostgreSQL es 55432 (internamente el contenedor usa 5432), para evitar puertos reservados de Windows. Las APIs y el frontend escuchan en localhost.
+## Alcance de la versión
 
-Para probar el recorrido del frontend, inicia ambos servicios con pnpm dev o con sus comandos start después de compilar, y ejecuta pnpm --filter @aynik/api test:web. Esa prueba usa cuentas temporales y las elimina al terminar.
+La aplicación está configurada para uso local. La operación pública requiere dominio, TLS, un proveedor SMTP y configuración de respaldo y secretos; usa `SESSION_COOKIE_SECURE=true` con HTTPS. Mailpit captura los mensajes únicamente para pruebas locales.
 
-Seguridad de cuenta: /panel/cuenta, /recuperar-contrasena, /restablecer-contrasena y /verificar-correo. Los enlaces se entregan en el buzón local durante desarrollo.
+Las recompensas se entregan manualmente: AYNIK registra compromisos y seguimiento, sin custodiar ni transferir dinero. Los resultados exportados son agregados; no incluyen identidades ni textos individuales. El análisis es descriptivo y no incluye correlaciones, ANOVA ni pruebas de hipótesis.
 
-Operación local: `pnpm run doctor`, `pnpm db:backup` y `pnpm db:backup:verify backups/ARCHIVO.dump`. Las copias contienen datos privados y están excluidas de Git.
-
-Reutilización: [duplicar encuestas como borradores privados](docs/MEJORAS-REUTILIZACION.md).
-
-## Escritorio conectado
-
-Cliente Windows: `pnpm desktop:start`. Para generar el instalador: `pnpm desktop:dist`. Consulta [la guía de escritorio](docs/ESCRITORIO.md). Necesita el servidor web activo; el despliegue remoto y la firma del instalador están pendientes.
-
-## Ampliación de la versión web
-
-Consulta [la etapa web 1–10](docs/WEB-ETAPA-1-10.md) para conocer tipos de preguntas, participación pública, límites de recepción, vista previa interactiva, QR y exportaciones Excel/PDF. La versión de escritorio queda en pausa; la identidad definitiva sigue pendiente.
-
-## Ejemplos públicos e incentivos
-
-Visita `/ejemplos` para cinco muestras completas con datos simulados, resultados y descargas. Para cargarlas tras las migraciones: `pnpm --filter @aynik/api examples:seed`. En la gestión de un borrador puedes añadir sorteos o pagos manuales con plazos; el seguimiento está en `/panel/recompensas`. Consulta [la guía de ejemplos y recompensas](docs/EJEMPLOS-Y-RECOMPENSAS.md) para los recorridos, condiciones y límites. No hay custodia ni pagos automáticos.
+Los documentos `HITO-*` conservan el historial técnico y no definen el alcance actual. El cliente de escritorio existente queda fuera del MVP web.

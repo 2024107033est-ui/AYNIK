@@ -1,4 +1,3 @@
-// Runs the real app with an isolated, disposable test profile. Requires the local web server.
 const { app, BrowserWindow } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
@@ -42,7 +41,6 @@ app.whenReady().then(async () => {
     );
     assert.equal(invalid.ok, false);
     assert.match(invalid.message, /HTTPS/);
-    // Exercise the actual connection form.
     await setup.webContents.executeJavaScript(
       'document.getElementById("server").value = "http://localhost:3000"; document.getElementById("connection-form").requestSubmit(); undefined;',
     );
@@ -76,7 +74,6 @@ app.whenReady().then(async () => {
     assert.equal(prefs.sandbox, true);
     assert.equal(prefs.contextIsolation, true);
     assert.equal(prefs.nodeIntegration, false);
-    // Browser navigation must stay inside the selected origin.
     await remote.webContents.executeJavaScript(
       'location.href = "/ingresar"; undefined;',
     );

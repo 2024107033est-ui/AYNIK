@@ -203,7 +203,6 @@ export class SurveyService {
           "La encuesta cambió. Recarga antes de continuar.",
         );
       if (teamId) {
-        // Lock target separately only when it differs; shared surveys cannot switch directly between teams.
         if (survey.teamId && survey.teamId !== teamId)
           throw new ConflictException(
             "Deja de compartir antes de elegir otro equipo.",

@@ -856,7 +856,6 @@ a:focus-visible {
   font-weight: 600;
 }
 
-/* Community landing and shared interaction foundations. */
 :root {
   --surface: #fff;
   --line: #dce9e5;
@@ -1315,7 +1314,6 @@ textarea:focus-visible {
   line-height: 1.6;
 }
 
-/* Survey workspace: neutral structure while the final visual identity is pending. */
 .app-modal {
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -1491,7 +1489,6 @@ input[type="datetime-local"] {
   margin-block: 1rem;
 }
 
-/* Shared interactions and result downloads */
 .button,
 button,
 summary,

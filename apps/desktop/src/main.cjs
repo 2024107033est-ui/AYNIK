@@ -322,7 +322,6 @@ else {
       const config = JSON.parse(await fs.readFile(settingsPath(), "utf8"));
       selectedUrl = serverUrl(config.url);
     } catch {}
-    // Keep the connection screen available during automatic reconnection and on failure.
     showSetup();
     if (selectedUrl) {
       const result = await connect(selectedUrl);

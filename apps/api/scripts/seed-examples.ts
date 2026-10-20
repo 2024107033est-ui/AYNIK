@@ -106,7 +106,6 @@ async function main() {
           rewardConsent: !!example.incentive,
         });
       if (example.incentive === "DRAW") {
-        // Only this synthetic campaign advances its clock; no real campaign or user is changed.
         await db.survey.update({
           where: { id: survey.id },
           data: { closesAt: new Date(now - 2000) },

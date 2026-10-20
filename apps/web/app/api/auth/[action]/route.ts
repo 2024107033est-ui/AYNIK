@@ -29,7 +29,6 @@ export async function POST(
           method: "POST",
           headers: { Authorization: `Bearer ${token}` },
         });
-        // Do not claim a session was revoked if the backend is unavailable.
         if (!upstream.ok && upstream.status !== 401)
           return failure(
             "No pudimos cerrar tu sesión. Intenta nuevamente.",
@@ -83,7 +82,6 @@ export async function POST(
       );
     }
     const data = await upstream.json();
-    // The browser receives the public account only, never the bearer token.
     const response = NextResponse.json(
       { user: data.user },
       { status: action === "register" ? 201 : 200, headers: responseHeaders },

@@ -43,7 +43,6 @@ export class ResponseService {
   ) {
     try {
       return await this.prisma.$transaction(async (db) => {
-        // Lifecycle updates lock this same row, so closing and submitting have a defined order.
         const rows = await db.$queryRaw<
           Array<{
             id: string;

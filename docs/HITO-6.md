@@ -1,5 +1,7 @@
 # Hito 6: verificación de correo y recuperación de acceso
 
+> Documento histórico de una etapa de desarrollo. Para el alcance vigente consulta el [README](../README.md) y las guías actuales.
+
 ## Recorridos
 
 - `/panel/cuenta`: estado del correo y solicitud de verificación para la cuenta autenticada.

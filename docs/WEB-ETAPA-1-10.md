@@ -1,6 +1,6 @@
 # AYNIK web: revisión y ampliación funcional
 
-Fecha: 17 de octubre de 2026. Alcance autorizado: puntos 1 a 10; escritorio en pausa. La identidad visual definitiva y la identificación de participantes quedan pendientes.
+Guía funcional de la primera versión web de AYNIK.
 
 ## Funciones
 
@@ -11,9 +11,9 @@ Fecha: 17 de octubre de 2026. Alcance autorizado: puntos 1 a 10; escritorio en p
 5. Encuestas públicas sin cuenta o con cuenta obligatoria. Las existentes conservan ACCOUNT; el creador puede elegir PUBLIC. Cierre opcional por fecha/hora o máximo de respuestas. Las validaciones y el cupo se comprueban en una transacción con bloqueo, también ante envíos simultáneos.
 6. Enlace copiable y QR PNG generado localmente, sin servicios de terceros. Un enlace localhost solo sirve en el equipo del servidor.
 7. Resultados privados con barras, porcentajes, omisiones, promedio de escalas nuevas y NPS. NPS = % promotores (9–10) − % detractores (0–6); los valores 7–8 son pasivos. Las preguntas de selección múltiple pueden sumar más de 100%.
-8. CSV, Excel y PDF de resumen agregado, con acceso autenticado y autorizado. No exportan nombres, correos ni textos individuales. El PDF incluye barras; el Excel incluye hojas de resumen y preguntas.
+8. CSV, Excel y PDF de resumen agregado, con acceso autenticado y autorizado. No exportan nombres, correos ni textos individuales. El PDF incluye barras y medidas; el Excel incluye hojas de resumen, preguntas y estadística descriptiva.
 9. Propietario del equipo administra miembros e invitaciones. Editor modifica borradores y consulta resultados; lector consulta resultados. Solo el creador de la encuesta publica, cierra, duplica o cambia con quién comparte. La guía de roles aclara estos permisos.
-10. Organización de formularios, ventanas modales con foco y Escape, controles táctiles, vista móvil, estados de envío y mensajes en español. Se conserva el estilo existente hasta definir la identidad definitiva.
+10. Organización de formularios, ventanas modales con foco y Escape, controles táctiles, vista móvil, estados de envío y mensajes en español.
 
 ## Integridad y límites
 
@@ -44,7 +44,3 @@ pnpm run doctor
 ```
 
 Pruebas nuevas: `web-features.integration.ts` y `web-features.web.ts`. Cubren tipos, validación, deduplicación, permisos de exportación, edición antes/después de respuestas, cierres, cupos concurrentes y cookies del proxy.
-
-## Resultado de la revisión local
-
-16 pruebas unitarias API/web, 47 de integración y 32 web correctas. Compilación y formato correctos; auditoría de producción sin vulnerabilidades conocidas. Vista previa, resultados móviles y PDF revisados visualmente con datos temporales posteriormente retirados.

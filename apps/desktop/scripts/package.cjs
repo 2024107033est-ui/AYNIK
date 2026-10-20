@@ -9,8 +9,6 @@ const cli = path.resolve(
   builder.bin["electron-builder"],
 );
 
-// NSIS cannot open long pnpm paths on Windows. Copy the pinned builder's
-// templates to a short local cache; do not modify installed dependencies.
 if (process.platform === "win32") {
   const builderRequire = createRequire(builderPackage);
   const paths = builderRequire("app-builder-lib/out/util/pathManager");
