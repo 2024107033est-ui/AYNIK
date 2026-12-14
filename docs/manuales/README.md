@@ -24,6 +24,7 @@ Documentación operativa del sistema, preparada para impresión y entrega. Los d
 | AYNIK-MAN-01 | Manual de instalación | [`manual-instalacion.md`](manual-instalacion.md) | Requisitos, instalación en Windows y Linux, verificación, instalación de la PWA y solución de problemas. |
 | AYNIK-MAN-02 | Manual de configuración | [`manual-configuracion.md`](manual-configuracion.md) | Arquitectura, variables de entorno, base de datos, correo, seguridad, copias de seguridad e integración continua. |
 | AYNIK-MAN-03 | Manual de uso | [`manual-uso.md`](manual-uso.md) | Perfiles, creación de encuestas, publicación, resultados, exportaciones, equipos, recompensas y uso desde el teléfono. |
+| AYNIK-GUION-01 | Guion de sustentación | [`guion-sustentacion.md`](guion-sustentacion.md) | Demostración de siete minutos, preguntas previsibles, encendido y apagado, y comportamiento de la app instalada en el teléfono. |
 
 Cada manual se entrega en `.docx` (editable) y `.pdf` (impresión), en las carpetas `A4` y `A5`. Las capturas de la interfaz y el diagrama de arquitectura están en `figuras/` y se tomaron de la aplicación en ejecución.
 

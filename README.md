@@ -101,6 +101,23 @@ La instalación exige contexto seguro. Hay tres formas de mostrarla:
 
 La aplicación se abre a pantalla completa y las rutas de `/api/` nunca se almacenan en caché.
 
+## Encendido y apagado
+
+Para usar AYNIK hay que iniciar dos cosas: los contenedores con PostgreSQL y Mailpit, y los procesos de la web y la API.
+
+```sh
+docker compose up -d --wait   # base de datos y buzón de correo
+pnpm dev                      # web en 3000 y API en 3001
+```
+
+Para apagar, se pulsa `Ctrl+C` en la terminal de `pnpm dev` y después:
+
+```sh
+docker compose down
+```
+
+`down` elimina los contenedores y conserva el volumen con las encuestas. No se usa `-v`: esa opción borra la base de datos. Los datos, las cuentas y las encuestas permanecen entre sesiones; solo hay que volver a levantar los contenedores para verlos.
+
 ## Manuales
 
 La documentación operativa para entrega está en [`docs/manuales`](docs/manuales/README.md), en Markdown, DOCX y PDF:
@@ -108,6 +125,7 @@ La documentación operativa para entrega está en [`docs/manuales`](docs/manuale
 - [Manual de instalación](docs/manuales/manual-instalacion.md): requisitos, instalación en Windows y Linux, verificación y solución de problemas.
 - [Manual de configuración](docs/manuales/manual-configuracion.md): arquitectura, variables de entorno, base de datos, correo, seguridad y respaldos.
 - [Manual de uso](docs/manuales/manual-uso.md): creación de encuestas, publicación, resultados, equipos y uso desde el teléfono.
+- [Guion de sustentación](docs/manuales/guion-sustentacion.md): demostración de siete minutos, encendido, apagado y comportamiento de la app instalada.
 
 ## Verificación y mantenimiento
 
