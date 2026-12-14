@@ -1,5 +1,3 @@
-<!-- manual: configuracion -->
-
 ## 1. Propósito y alcance
 
 Este manual describe la configuración del MVP web de AYNIK, versión 0.1.0, un monorepo de encuestas colaborativas con Next.js 16, NestJS 12, Prisma 6 y PostgreSQL 17. Reúne los pasos para reproducir el entorno local y adaptar los parámetros a una instalación HTTPS.

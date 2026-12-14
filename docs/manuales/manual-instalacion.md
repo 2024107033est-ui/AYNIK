@@ -1,5 +1,3 @@
-<!-- manual: instalacion -->
-
 ## 1. Propósito y alcance
 
 Este manual documenta la instalación de AYNIK, aplicación de encuestas colaborativas, en su MVP web versión 0.1.0. Se cubren dos escenarios: el entorno de desarrollo sobre Windows y el despliegue en Linux con proxy inverso. El documento abarca la preparación del sistema, la ejecución local, la publicación del servicio, la verificación y la retirada ordenada del software.

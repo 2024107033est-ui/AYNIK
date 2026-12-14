@@ -1,5 +1,3 @@
-<!-- manual: uso -->
-
 ## 1. Propósito y alcance
 
 Este manual describe el uso de AYNIK, aplicación web de encuestas colaborativas, en su MVP web 0.1.0. Se dirige a creadores, equipos, participantes y lectores de resultados, y recorre el ciclo completo, desde el acceso hasta el uso móvil.
