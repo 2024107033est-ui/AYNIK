@@ -85,7 +85,21 @@ pnpm --filter @aynik/web build
 pnpm --filter @aynik/web start
 ```
 
-Desde el teléfono, con el servidor accesible en `localhost` o por HTTPS, se abre el sitio y se elige «Instalar aplicación» en Chrome (Android) o «Añadir a pantalla de inicio» en Safari (iOS). La aplicación se abre a pantalla completa y las rutas de `/api/` nunca se almacenan en caché.
+Para abrir la aplicación a un dispositivo de la misma red se usa `start:lan`, que escucha en `0.0.0.0` y muestra la dirección del equipo:
+
+```sh
+pnpm --filter @aynik/web start:lan
+```
+
+La instalación exige contexto seguro. Hay tres formas de mostrarla:
+
+| Escenario | Procedimiento | Instalación |
+| --- | --- | --- |
+| Mismo equipo | Chrome en `http://localhost:3000`, `Ctrl+Shift+M` para simular un teléfono; **Application** muestra el manifiesto y el service worker. | Desde el icono de la barra de direcciones, en ventana independiente. |
+| Teléfono en la red local | `start:lan` y abrir `http://IP_DEL_EQUIPO:3000`. | Requiere habilitar el origen en `chrome://flags/#unsafely-treat-insecure-origin-as-secure`. |
+| Teléfono con HTTPS | `cloudflared tunnel --url http://localhost:3000` y abrir la dirección `https://...trycloudflare.com`. | Directa: aparece «Instalar aplicación» en Chrome y «Añadir a pantalla de inicio» en Safari. |
+
+La aplicación se abre a pantalla completa y las rutas de `/api/` nunca se almacenan en caché.
 
 ## Manuales
 

@@ -196,11 +196,27 @@ Las muestras son datos inventados y no constituyen ofertas de premios ni pagos. 
 
 ![Figura 6. Ejemplos públicos de AYNIK con respuestas simuladas.](figuras/fig-03-ejemplos.png)
 
+![Figura 7. AYNIK en un teléfono: navegación compacta con el botón Menú y acciones apiladas.](figuras/fig-07-movil.png)
+
 ## 13. Uso desde el teléfono (PWA)
 
 AYNIK es una aplicación web progresiva, no un paquete nativo. El manifiesto `apps/web/public/manifest.json` declara **AYNIK**, modo `standalone`, inicio `/` e iconos de 192 y 512 píxeles. El trabajador `apps/web/public/sw.js` cachea portada, manifiesto e iconos y excluye `/api/`: los datos siempre se solicitan a la red.
 
-La instalación solo se ofrece sobre la compilación de producción: el trabajador se registra únicamente cuando `NODE_ENV` es `production`, no en desarrollo. Se compila y arranca con `pnpm --filter @aynik/web build` y `pnpm --filter @aynik/web start`.
+La instalación solo se ofrece sobre la compilación de producción: el trabajador se registra únicamente cuando `NODE_ENV` es `production`, no en desarrollo. Se compila y arranca con `pnpm --filter @aynik/web build` y, para abrir la interfaz a otros dispositivos de la red local, con `pnpm --filter @aynik/web start:lan`, que escucha en `0.0.0.0:3000`.
+
+La dirección que se abre en el teléfono debe ser un contexto seguro: `localhost` o una URL HTTPS. Una IP de la red local por HTTP no habilita el trabajador de servicio ni ofrece la instalación. Para la demostración existen tres caminos.
+
+**Demostración en el equipo, sin teléfono.** En Chrome se abre `http://localhost:3000`, se pulsa `Ctrl+Shift+M` y se elige un modelo de teléfono. La barra lateral **Application** muestra el manifiesto, los iconos y el trabajador registrado; el icono de instalación de la barra de direcciones abre AYNIK en una ventana independiente, sin barra del navegador.
+
+**Teléfono en la misma red, con HTTP.** Se ejecuta `pnpm --filter @aynik/web start:lan` y se abre `http://IP_DEL_EQUIPO:3000` desde el teléfono, con ambos dispositivos en la misma red y el puerto 3000 permitido en el cortafuegos. La interfaz y las encuestas funcionan con normalidad, pero la instalación requiere habilitar el origen como seguro: en Chrome para Android, `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, se agrega la dirección y se reinicia el navegador.
+
+**Teléfono con HTTPS mediante túnel.** Es la ruta recomendada para la sustentación. Se descarga el cliente de Cloudflare (`winget install --id Cloudflare.cloudflared` en Windows o el paquete `.deb` oficial en Linux), se deja la web en ejecución y se abre el túnel hacia el puerto 3000:
+
+```sh
+cloudflared tunnel --url http://localhost:3000
+```
+
+La consola muestra una dirección `https://...trycloudflare.com`; al abrirla en el teléfono, el navegador ofrece **Instalar aplicación**. El túnel solo permanece activo mientras el comando se ejecuta y no requiere cuenta.
 
 En Android, con Chrome:
 
