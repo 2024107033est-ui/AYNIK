@@ -39,6 +39,8 @@ La verificación se solicita en `/panel/cuenta` con **Enviar enlace de verificac
 
 La navegación ofrece **Explorar**, **Ejemplos**, **Mi espacio**, **Recompensas** y el nombre de la cuenta o **Ingresar**. En pantallas estrechas, **Menú** despliega las opciones y **Cerrar** las oculta. La sesión dura siete días. La operación pública exige dominio, TLS, SMTP real y `SESSION_COOKIE_SECURE=true` con HTTPS; Mailpit solo sirve para pruebas locales.
 
+![Figura 1. Portada de AYNIK: exploración de encuestas y acceso a la cuenta.](figuras/fig-01-portada.png)
+
 ## 4. Creación de una encuesta
 
 La creación se inicia desde `/panel` con **+ Crear encuesta** o la portada con **Crear una encuesta**; ambas conducen a `/panel/encuestas/nueva`. El formulario se organiza en **Empieza con una idea**, **Participación y cierre** y **Tus preguntas**.
@@ -87,6 +89,8 @@ Al publicar, la encuesta aparece en `/encuestas` y las preguntas quedan bloquead
 
 El enlace puede difundirse por correo, mensajería o impresión del QR, y **Ver enlace público** comprueba el aspecto público. La edición de una encuesta publicada solo se permite sin respuestas. Para cerrar se pulsa **Cerrar encuesta** y se confirma con **Confirmar cierre**; deja de aparecer en Explorar y no puede volver a publicarse. El cierre también ocurre al alcanzar la fecha o el máximo de respuestas; una encuesta con incentivo no admite cierre manual anticipado.
 
+![Figura 2. Listado público de encuestas publicadas, con buscador por tema o título.](figuras/fig-02-encuestas.png)
+
 ## 7. Participación y recolección de respuestas
 
 Las encuestas publicadas se descubren en `/encuestas`, con **Buscar encuestas** y **Ver encuesta →**, o por enlace directo o QR. La página muestra estado, título, descripción, incentivo y formulario o, si está cerrada, el aviso **Esta encuesta está cerrada. Puedes consultar sus preguntas.**
@@ -101,6 +105,8 @@ Las encuestas publicadas se descubren en `/encuestas`, con **Buscar encuestas** 
 El envío valida preguntas obligatorias y límites: si falta una respuesta, se indica la pregunta; si se excede un límite, se pide revisarlo. Los textos cortos admiten 300 caracteres y los largos 2000; los números deben ser válidos y las fechas se eligen en el calendario. Las no respondidas se registran como omisiones, no como ceros.
 
 En encuestas públicas se responde sin cuenta y una cookie HttpOnly por encuesta limita la repetición en el mismo navegador; otro navegador o el borrado de cookies puede permitir otra participación, así que no equivale a identificación personal. Con cuenta obligatoria se exige ingresar y se admite una respuesta por cuenta. El creador no responde su propia encuesta. Si se alcanzó la fecha o el cupo, el servidor rechaza el envío aunque la página no muestre el estado actualizado. Con incentivo, una casilla permite inscribirse voluntariamente; requiere correo verificado y se registra con la respuesta, pero no puede añadirse después.
+
+![Figura 3. Cuestionario con opción única, selección múltiple, número, satisfacción y texto largo.](figuras/fig-04-vista-previa.png)
 
 ## 8. Consulta y lectura de resultados
 
@@ -122,6 +128,8 @@ El NPS resta el porcentaje de detractores (0 a 6) al de promotores (9 y 10); las
 
 En preguntas de texto, número y fecha, la web muestra los valores individuales, de 10 en 10 y del más reciente al más antiguo, con **Anterior**, **Siguiente** y **Textos: página X de Y**; esa lista es privada del creador y del equipo. Las exportaciones son agregadas y no incluyen textos ni identidades. La lectura es descriptiva: no demuestra causalidad, representatividad ni significación estadística, ni calcula correlaciones, ANOVA, pruebas de hipótesis o cruces.
 
+![Figura 4. Lectura descriptiva de resultados: frecuencias y porcentajes por opción.](figuras/fig-06-resultados.png)
+
 ## 9. Exportación de resultados
 
 La página incluye **Descargar resumen**, con **3 formatos**: **Descargar CSV**, para analizar en otras herramientas; **Descargar Excel**, listo para trabajar; y **Descargar PDF**, para leer y compartir. El resumen contiene frecuencias, porcentajes y estadísticas, sin textos ni datos personales.
@@ -137,6 +145,8 @@ El CSV contiene una fila por pregunta y opción, con respuestas, omisiones, sele
 La descarga exige sesión y autorización: puede realizarla el creador, el propietario del equipo, un editor o un lector. Si la sesión caducó, se solicita ingresar; si falta permiso, se informa; si el archivo llega vacío, se pide actualizar e intentarlo. Se interrumpe a los 60 segundos. Los ejemplos públicos permiten descargar sus resúmenes sin cuenta, identificados como muestra.
 
 Las exportaciones no son microdatos: no permiten reconstruir respuestas individuales ni emparejar variables. El análisis inferencial o los cruces exigirían microdatos con acceso y privacidad definidos, que esta versión no ofrece; los resúmenes agregados pueden abrirse en RStudio, pero no sustituyen un diseño muestral.
+
+![Figura 5. Descarga del resumen en CSV, Excel y PDF.](figuras/fig-05-exportacion.png)
 
 ## 10. Equipos y colaboración
 
@@ -183,6 +193,8 @@ Una entrega pendiente o vencida, una reclamación abierta o un sorteo atrasado b
 6. Descargar el resumen de muestra con el panel **Descargar resumen de muestra**.
 
 Las muestras son datos inventados y no constituyen ofertas de premios ni pagos. **Usar preguntas en mi encuesta** exige sesión, crea un borrador privado y no traslada respuestas, incentivos, equipo ni el carácter de muestra. Para cargarlas en otra instalación local se ejecuta, tras las migraciones, `pnpm --filter @aynik/api examples:seed`; el script conserva las muestras completas y se detiene ante una carga parcial.
+
+![Figura 6. Ejemplos públicos de AYNIK con respuestas simuladas.](figuras/fig-03-ejemplos.png)
 
 ## 13. Uso desde el teléfono (PWA)
 

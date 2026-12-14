@@ -11,7 +11,7 @@ Documentación operativa del sistema, preparada para impresión y entrega. Los d
 | AYNIK-MAN-02 | Manual de configuración | [`manual-configuracion.md`](manual-configuracion.md) | Arquitectura, variables de entorno, base de datos, correo, seguridad, copias de seguridad e integración continua. |
 | AYNIK-MAN-03 | Manual de uso | [`manual-uso.md`](manual-uso.md) | Perfiles, creación de encuestas, publicación, resultados, exportaciones, equipos, recompensas y uso desde el teléfono. |
 
-Cada manual se entrega en `.docx` (editable) y `.pdf` (impresión), en las carpetas `A4` y `A5`.
+Cada manual se entrega en `.docx` (editable) y `.pdf` (impresión), en las carpetas `A4` y `A5`. Las capturas de la interfaz y el diagrama de arquitectura están en `figuras/` y se tomaron de la aplicación en ejecución.
 
 ## Regenerar los documentos
 

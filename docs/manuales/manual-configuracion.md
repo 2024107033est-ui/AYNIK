@@ -24,6 +24,8 @@ La solución se compone de cinco piezas. La web y la API son procesos independie
 
 El flujo de una petición se inicia en el navegador, que solicita una ruta a Next.js en `http://localhost:3000`. La web no consulta la API desde el cliente: los componentes de servidor y los route handlers de `app/api/...` llaman a `apiFetch`, que concatena `API_URL` (por defecto `http://localhost:3001/api`), desactiva la caché y aplica diez segundos de espera. La API recibe la solicitud bajo el prefijo `api`, la valida con Zod y el `ValidationPipe` y delega en los servicios de dominio. Prisma Client traduce cada operación a SQL y la ejecuta contra PostgreSQL. El token de sesión no llega al JavaScript del navegador porque viaja en una cookie `httpOnly`.
 
+![Figura 1. Arquitectura de AYNIK: navegador, web, API, PostgreSQL y Mailpit.](figuras/fig-arquitectura.png)
+
 ## 3. Variables de entorno
 
 La configuración vive en `.env` (raíz), `apps/api/.env` y `apps/web/.env.local`, excluidos por `.gitignore` con los patrones `.env` y `.env.*`, salvo `.env.example`. Los ejemplos están en `apps/api/.env.example` y `apps/web/.env.example`.
