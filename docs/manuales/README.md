@@ -2,8 +2,22 @@
 
 Documentación operativa del sistema, preparada para impresión y entrega. Los documentos se generan a partir de los archivos Markdown de esta carpeta y se distribuyen en dos tamaños de página:
 
-- `A4/`: tamaño carta de oficina (210 × 297 mm), para lectura en pantalla o impresión convencional.
+- `A4/`: tamaño de oficina (210 × 297 mm), para lectura en pantalla o impresión convencional.
 - `A5/`: tamaño de libreta pequeña (148 × 210 mm), para encuadernar en un archivador «pioner» pequeño.
+
+## Datos de la entrega
+
+| Campo | Valor |
+| --- | --- |
+| Curso | Gestión de TI |
+| Equipo | AYNIK |
+| Líder y analista | Cáceres Pacuri Jhoselynne Franzsheszka |
+| Arquitecto y coordinador técnico | Mamani Ojeda Brayan Omar |
+| Frontend y UX/UI | Sánchez Moreno Mamani Danna |
+| Backend y base de datos | Yucra Humpire Jhon Gary |
+| Docente | Completar antes de imprimir |
+
+## Documentos
 
 | Código | Documento | Fuente | Contenido |
 | --- | --- | --- | --- |
@@ -17,11 +31,11 @@ Cada manual se entrega en `.docx` (editable) y `.pdf` (impresión), en las carpe
 
 Los archivos Markdown son la fuente única. Para reconstruir el DOCX y el PDF se usa el mismo procedimiento:
 
-1. Exportar el Markdown a DOCX con la plantilla institucional (portada, índice automático, encabezado y pie con numeración).
-2. Actualizar el índice y exportar el PDF desde el procesador de texto.
+1. Exportar el Markdown a DOCX con la plantilla del proyecto (portada institucional, índice automático, encabezado y pie con numeración de páginas).
+2. Actualizar los campos del índice y exportar el PDF desde el procesador de texto.
 
-El generador mantiene el estilo del proyecto: Arial 11 pt en cuerpo, títulos en verde azulado `#0d9488`, tablas con cabecera coloreada y bloques de código en Consolas.
+El generador mantiene el estilo del proyecto: Arial en el cuerpo, títulos en verde azulado `#0d9488`, tablas con cabecera coloreada y bloques de código en Consolas.
 
 ## Nota de entrega
 
-Antes de imprimir, complete en la portada los campos de docente e integrantes. Los documentos no incluyen capturas de pantalla: describen la interfaz por ruta y nombre de sección para evitar figuras desactualizadas.
+Antes de imprimir, complete el nombre del docente en la portada. Los documentos incluyen seis capturas de la interfaz y el diagrama de arquitectura; no incorporan datos de usuarios reales: las encuestas de demostración usan información ficticia.
