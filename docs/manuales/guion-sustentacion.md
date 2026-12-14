@@ -12,6 +12,8 @@
 
 Tener listo el enlace del teléfono solo si la red lo permite; si no, usar la vista móvil del navegador con `Ctrl+Shift+M`. Las cuentas y encuestas de demostración ya existen: no hace falta crearlas en vivo.
 
+Repositorio de la entrega, con el código y todos los documentos: [github.com/2024107033est-ui/AYNIK](https://github.com/2024107033est-ui/AYNIK). Conviene tenerlo abierto en una pestaña por si el jurado pide ver el historial de commits.
+
 ## 2. Guion de siete minutos
 
 ### 0:00 a 0:50 · Presentación

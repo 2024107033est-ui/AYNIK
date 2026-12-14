@@ -10,6 +10,8 @@ Quedan fuera del alcance el dominio, los certificados TLS, el proveedor SMTP, lo
 
 Requisitos: Node.js 24.15 o superior, pnpm 11.25, Docker Desktop con Compose v2 y Git. La instalación inicial ejecuta `pnpm install`, `pnpm env:setup`, `docker compose up -d --wait`, `pnpm db:generate`, `pnpm db:migrate` y `pnpm dev` desde la raíz.
 
+El repositorio del proyecto, con el código y los manuales, es [github.com/2024107033est-ui/AYNIK](https://github.com/2024107033est-ui/AYNIK).
+
 ## 2. Arquitectura y componentes
 
 La solución se compone de cinco piezas. La web y la API son procesos independientes; PostgreSQL y Mailpit son contenedores de `compose.yaml`. `pnpm-workspace.yaml` declara `apps/*` y `packages/*`, con la web en `apps/web`, la API en `apps/api` y los componentes compartidos en `packages/ui`.

@@ -4,7 +4,7 @@
 
 Este manual describe el uso de AYNIK, aplicación web de encuestas colaborativas, en su MVP web 0.1.0. Se dirige a creadores, equipos, participantes y lectores de resultados, y recorre el ciclo completo, desde el acceso hasta el uso móvil.
 
-No cubre la instalación ni el despliegue, tratados en `manual-instalacion.md` y `manual-configuracion.md`, ni el cliente de escritorio. Tampoco cubre análisis inferencial: AYNIK no calcula correlaciones, ANOVA ni pruebas de hipótesis, y sus exportaciones son agregadas. Las recompensas se pagan manualmente; la aplicación registra compromisos y seguimiento sin custodiar dinero.
+No cubre la instalación ni el despliegue, tratados en `manual-instalacion.md` y `manual-configuracion.md`, ni el cliente de escritorio. Tampoco cubre análisis inferencial: AYNIK no calcula correlaciones, ANOVA ni pruebas de hipótesis, y sus exportaciones son agregadas. Las recompensas se pagan manualmente; la aplicación registra compromisos y seguimiento sin custodiar dinero. La versión distribuida se encuentra en [github.com/2024107033est-ui/AYNIK](https://github.com/2024107033est-ui/AYNIK).
 
 Las rutas se escriben entre comillas invertidas y los nombres de botones, secciones y campos, en negrita tal como aparecen en pantalla. El identificador `{id}` es el código que muestra la barra de direcciones.
 
