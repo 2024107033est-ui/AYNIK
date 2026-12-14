@@ -12,6 +12,7 @@ Encuestas colaborativas para proyectos académicos, empresas y comunidades.
 - Publicación, participación con o sin cuenta, cierre por fecha o cupo y enlace compartible con QR.
 - Equipos con permisos de lectura y edición.
 - Resultados, tablas de frecuencias, estadística descriptiva y resúmenes CSV, Excel y PDF.
+- Instalación como aplicación móvil (PWA) en Android e iOS, con funcionamiento sin conexión para la navegación básica.
 - Cinco ejemplos públicos con datos ficticios y resultados completos.
 - Sorteos y recompensas de pago manual con condiciones, plazos y seguimiento de entregas y reclamaciones.
 
@@ -74,6 +75,25 @@ Abre http://localhost:3000. Mantén abierta la terminal mientras uses la aplicac
 | `/panel/equipos`                   | Colaboración                    |
 | `/panel/recompensas`               | Seguimiento de incentivos       |
 | `/panel/cuenta`                    | Seguridad de la cuenta          |
+
+## Aplicación móvil (PWA)
+
+La versión móvil es una aplicación web progresiva servida por Next.js, no un paquete nativo. El manifiesto vive en `apps/web/public/manifest.json`, el trabajador de servicio en `apps/web/public/sw.js` y los iconos en `apps/web/public/icons`. El service worker solo se registra con `NODE_ENV=production`, por lo que la instalación se prueba con la compilación de producción:
+
+```sh
+pnpm --filter @aynik/web build
+pnpm --filter @aynik/web start
+```
+
+Desde el teléfono, con el servidor accesible en `localhost` o por HTTPS, se abre el sitio y se elige «Instalar aplicación» en Chrome (Android) o «Añadir a pantalla de inicio» en Safari (iOS). La aplicación se abre a pantalla completa y las rutas de `/api/` nunca se almacenan en caché.
+
+## Manuales
+
+La documentación operativa para entrega está en [`docs/manuales`](docs/manuales/README.md), en Markdown, DOCX y PDF:
+
+- [Manual de instalación](docs/manuales/manual-instalacion.md): requisitos, instalación en Windows y Linux, verificación y solución de problemas.
+- [Manual de configuración](docs/manuales/manual-configuracion.md): arquitectura, variables de entorno, base de datos, correo, seguridad y respaldos.
+- [Manual de uso](docs/manuales/manual-uso.md): creación de encuestas, publicación, resultados, equipos y uso desde el teléfono.
 
 ## Verificación y mantenimiento
 

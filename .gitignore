@@ -16,3 +16,6 @@ coverage/
 /apps/desktop/test-output/
 
 /apps/desktop/build-cache/
+
+# Preview/render temporales de la maquetación de documentos.
+.dsh-office-*/
